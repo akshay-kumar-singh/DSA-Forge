@@ -171,24 +171,12 @@ Choice = which bucket the next item goes in. Prunes that make it feasible: total
 | Subsets | A | record every node |
 | Subsets II | A | sort; skip equal at same depth |
 | Permutations | B | \`used\` array |
-| Permutations II | B | skip if equal and previous unused |
-| Combinations | A | length k; remaining-count prune |
 | Combination Sum | A | same \`i\` for reuse; sorted break |
-| Combination Sum II | A | \`i + 1\`; skip equal at same depth |
 | Letter Combinations of a Phone Number | E | digit → letters |
 | Generate Parentheses | E | open < n, close < open |
 | Word Search | E | mark in place, restore |
 | Palindrome Partitioning | D | cut where palindrome |
-| Restore IP Addresses | D | 4 parts, ≤ 255, length prune |
-| Matchsticks to Square | F | sort desc, 4 buckets |
-| Partition to K Equal Sum Subsets | F | k buckets, symmetry skip |
-| Beautiful Arrangement | B | divisibility prune |
-| Android Unlock Patterns | E | skip table + symmetry |
-| Strobogrammatic Number II | D | build from both ends |
-| Split a String Into the Max Number of Unique Substrings | D | Set + upper-bound prune |
 | N-Queens | C | cols, r−c, r+c sets |
-| Sudoku Solver | C | row/col/box sets; fewest candidates first |
-| Expression Add Operators | D | value & last for \`*\` |
 
 ## 9. Where people fall down in the room
 

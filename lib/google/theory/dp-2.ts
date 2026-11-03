@@ -154,29 +154,15 @@ function maxCoins(nums) {
 | Problem | Family | Transition in one line |
 |---|---|---|
 | Unique Paths | A | up + left |
-| Unique Paths II | A | 0 at obstacles |
 | Minimum Path Sum | A | cell + min(up, left) |
 | Longest Common Subsequence | B | diag + 1 or max(up, left) |
 | Edit Distance | B | 1 + min(replace, delete, insert) |
 | Coin Change II | C | coins outer, amount upwards |
 | Target Sum | C | subsets summing to (total + target)/2 |
-| 0-1 Knapsack | C | capacity downwards |
 | Interleaving String | B | last char from s1 or s2 |
-| Longest Palindromic Subsequence | B / D | LCS with reverse, or interval |
 | Maximal Square | A | 1 + min(up, left, diag) |
-| Stone Game | D | score difference |
-| Out of Boundary Paths | A | moves × cells, roll moves |
 | Regular Expression Matching | B | \`*\` = zero or one-more |
 | Burst Balloons | D | k = last to burst |
-| Distinct Subsequences | B | skip s[i] + match |
-| Wildcard Matching | B | \`*\` = empty or eat |
-| Best Time to Buy and Sell Stock III | C | buy/sell per transaction |
-| Best Time to Buy and Sell Stock IV | C | same, k rolling; greedy if k big |
-| Minimum Cost to Cut a Stick | D | sorted cuts, padded |
-| Palindrome Partitioning II | D + 1-D | isPal table, then cuts |
-| Dungeon Game | A | from the bottom-right, max(1, …) |
-| Cherry Pickup | A | two walkers, (step, r1, r2) |
-| Strange Printer | D | match s[k] === s[i] |
 
 ## 8. Where people fall down in the room
 

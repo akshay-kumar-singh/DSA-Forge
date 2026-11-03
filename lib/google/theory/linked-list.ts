@@ -167,24 +167,12 @@ class LRUCache {
 | Reverse Linked List | primitive | prev/cur/nxt; both versions |
 | Merge Two Sorted Lists | primitive | dummy head; append the remainder |
 | Linked List Cycle | A | Floyd |
-| Middle of the Linked List | A | fast/slow |
-| Palindrome Linked List | A | reverse second half |
-| Swap Nodes in Pairs | B | draw p, a, b |
-| Intersection of Two Linked Lists | A | switch heads |
 | LRU Cache | D | map + DLL, O(1) |
 | Reorder List | B | middle, reverse, weave |
 | Remove Nth Node From End of List | A | gap of n, dummy |
 | Copy List with Random Pointer | B | interleave copies, set randoms, split |
-| Add Two Numbers | C | carry, final carry |
-| Find the Duplicate Number | A | Floyd on \`i → nums[i]\` |
-| Linked List Cycle II | A | reset one pointer to head |
-| Sort List | C | merge sort; bottom-up for O(1) space |
-| Odd Even Linked List | B | two builders |
-| Flatten a Multilevel Doubly Linked List | B | stack of pending nexts |
-| Design Browser History | D | array + cursor |
 | Merge K Sorted Lists | C | heap vs divide & conquer |
 | Reverse Nodes in K-Group | B | check k, reverse block, reconnect |
-| LFU Cache | D | freq buckets + minFreq |
 
 ## 8. Where people fall down in the room
 

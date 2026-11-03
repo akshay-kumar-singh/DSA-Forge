@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { clsx } from 'clsx';
-import { Clock, ChevronRight, Sparkles, Target, ArrowRight, Check, Zap } from 'lucide-react';
+import { ChevronRight, Sparkles, Target, ArrowRight, Check, Zap } from 'lucide-react';
 import StatusCard from '../shared/StatusCard';
 import TaskRow, { KIND, type OnTab, type OnAsk } from './TaskRow';
 import { usePlanToggle } from './usePlanToggle';
@@ -12,7 +12,6 @@ import type { PlanDay } from '@/lib/google/types';
 import { PLAN_WEEKS, phaseOf, fmtDate, isDayDone, type PlanStatus } from '@/lib/google/plan';
 import { resolveTaskItems } from '@/lib/google/today';
 import { sectionById } from '@/lib/google/problems';
-import { getDueProblems } from '@/lib/revision';
 
 interface Props {
   theme: 'dark' | 'light';
@@ -30,8 +29,8 @@ export const GATE_EXPLAINER = 'A gate is the exit condition of a phase. You do n
 
 /**
  * Today = the day's tasks, and only what helps you do them: where you are in
- * the plan, this week's theme, what is due for revision. Stats, gates and
- * the full calendar live in the Plan tab.
+ * the plan and this week's theme. Stats, gates and the full calendar live in
+ * the Plan tab.
  */
 export default function TodayPage({ store, plan, status, onTab, onAsk }: Props) {
   const s = store.state;
@@ -46,7 +45,9 @@ export default function TodayPage({ store, plan, status, onTab, onAsk }: Props) 
 
   // Today = the calendar day once the plan has started (so a finished day stays
   // visible as done), but never past the first unfinished day (clear old days first).
-  const base = Math.min(status.started ? Math.min(status.currentDay, Math.max(status.calendarDay, 0)) : status.currentDay, plan.length - 1);
+  // Ahead of the plan, the calendar day is long done — Today is the first unfinished day.
+  const ahead = status.started && status.delta > 0;
+  const base = Math.min(status.started && !ahead ? Math.min(status.currentDay, Math.max(status.calendarDay, 0)) : status.currentDay, plan.length - 1);
   const curIdx = pinned != null && pinned < status.currentDay && isDayDone(plan[pinned], s.planDone) ? pinned : base;
   const cur = plan[curIdx];
   const curDone = isDayDone(cur, s.planDone);
@@ -57,7 +58,6 @@ export default function TodayPage({ store, plan, status, onTab, onAsk }: Props) 
   const phase = phaseOf(cur?.week ?? 0);
   const behindDays = status.started ? Math.max(0, -status.delta) : 0; // same measure as the header chip
 
-  const due = getDueProblems(s.lastReviewDate, s.reviewCount, s.mastered);
   const weekSection = curWeek?.sections[0] ? sectionById(curWeek.sections[0]) : undefined;
   const weekMastered = weekSection ? weekSection.problems.filter(p => s.mastered.includes(p.name)).length : 0;
   const weekDays = plan.filter(d => d.week === cur.week);
@@ -74,6 +74,9 @@ export default function TodayPage({ store, plan, status, onTab, onAsk }: Props) 
         )}
         {behindDays > 0 && (
           <Notice tone="red">You are <b>{behindDays} day{behindDays === 1 ? '' : 's'} behind</b> the calendar. Don&apos;t skip ahead — clear Day {cur.day + 1} first; the ready date moves with you.</Notice>
+        )}
+        {ahead && !curDone && (
+          <Notice tone="green">You are <b>{status.delta} day{status.delta === 1 ? '' : 's'} ahead</b> of the plan — today&apos;s work below was planned for {fmtDate(cur.date)}. Keep the pace, or take a lighter day; the ready date moves with you.</Notice>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start">
@@ -119,25 +122,6 @@ export default function TodayPage({ store, plan, status, onTab, onAsk }: Props) 
               </button>
             </div>
 
-            <div className="gp-card p-4 space-y-2">
-              <div className="gp-label flex items-center gap-1.5"><Clock size={12} className="gp-purple" />Due for revision <span className={clsx('gp-chip gp-chip-xs ml-auto', due.length ? 'gp-chip-purple' : '')}>{due.length}</span></div>
-              {due.length === 0 ? (
-                <p className="text-[13px] gp-t3">Nothing due. Mastered problems come back at 7 → 14 → 30 days.</p>
-              ) : (
-                <ul className="space-y-0.5">
-                  {due.slice(0, 5).map(d => (
-                    <li key={d.problem}>
-                      <button onClick={() => onTab('dsa', { problem: d.problem })} className="w-full text-left text-[13px] gp-t1 hover:gp-blue truncate flex items-center gap-2">
-                        <span className="truncate">{d.problem}</span>
-                        <span className="text-[11px] gp-t3 shrink-0 ml-auto">{d.overdueDays > 0 ? `${d.overdueDays}d overdue` : 'today'}</span>
-                      </button>
-                    </li>
-                  ))}
-                  {due.length > 5 && <li className="text-[11px] gp-t3">+{due.length - 5} more in the DSA tab</li>}
-                </ul>
-              )}
-            </div>
-
             <button onClick={() => onTab('plan')} className="w-full gp-card gp-card-hover px-4 py-3 text-left flex items-center justify-between">
               <span className="text-[13px] gp-t2">Gate {phase.id.slice(1)} · {phase.gate.filter((_, i) => s.planDone[`gate-${phase.id}-${i}`]).length}/{phase.gate.length} lines ticked</span>
               <ChevronRight size={14} className="gp-t3" />
@@ -149,9 +133,9 @@ export default function TodayPage({ store, plan, status, onTab, onAsk }: Props) 
   );
 }
 
-function Notice({ tone, children }: { tone: 'blue' | 'red'; children: React.ReactNode }) {
+function Notice({ tone, children }: { tone: 'blue' | 'red' | 'green'; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl px-4 py-2.5 text-[13.5px] gp-t2" style={{ background: tone === 'blue' ? 'var(--gp-blue-wash)' : 'var(--gp-red-wash)' }}>
+    <div className="rounded-xl px-4 py-2.5 text-[13.5px] gp-t2" style={{ background: `var(--gp-${tone}-wash)` }}>
       {children}
     </div>
   );

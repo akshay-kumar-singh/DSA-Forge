@@ -155,25 +155,14 @@ Edges go from smaller to strictly larger neighbours, so there are no cycles → 
 |---|---|---|
 | Course Schedule | Kahn | peeled count < n → cycle |
 | Course Schedule II | Kahn | return the order |
-| Parallel Courses | Kahn by levels | longest path in a DAG |
-| Minimum Height Trees | leaf peeling | last 1–2 nodes |
-| Find Eventual Safe States | Kahn on reversed graph | or DFS colours |
-| Sequence Reconstruction | Kahn | queue size never > 1 |
 | Redundant Connection | Union-Find | first failed union |
-| Number of Provinces | Union-Find | count |
 | Accounts Merge | Union-Find | email → owner, group by root |
 | Evaluate Division | weighted UF / DFS | multiply along the path |
 | Network Delay Time | Dijkstra | max of dist |
 | Cheapest Flights Within K Stops | Bellman-Ford | k+1 rounds, copy per round |
-| Path with Maximum Probability | Dijkstra (max) | product relax |
-| Path With Minimum Effort | Dijkstra (minimax) | \`max(d, w)\` |
 | Min Cost to Connect All Points | Prim / Kruskal | dense → Prim |
 | Alien Dictionary | Kahn | first differing char; prefix case |
-| Reconstruct Itinerary | Hierholzer | post-order append, reverse |
-| Swim in Rising Water | minimax Dijkstra / binary search | |
 | Longest Increasing Path in a Matrix | memoised DFS | it's a DAG |
-| Number of Islands II | online Union-Find | count++ then −− per merge |
-| Critical Connections in a Network | Tarjan | \`low[v] > disc[u]\` |
 
 ## 9. Where people fall down in the room
 

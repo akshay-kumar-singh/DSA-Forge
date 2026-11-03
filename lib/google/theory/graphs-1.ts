@@ -166,30 +166,16 @@ The company classic. You only have \`move()\`, \`turnLeft()\`, \`turnRight()\`, 
 
 | Problem | Sub-pattern | Traversal · the one thing |
 |---|---|---|
-| Flood Fill | A | DFS; guard \`newColor === old\` |
-| Find if Path Exists in Graph | A | adjacency list, DFS |
 | Number of Islands | A | sink islands, count starts |
 | Max Area of Island | A | DFS returns size |
 | Clone Graph | A | Map old → new |
 | Pacific Atlantic Water Flow | A | flood from both oceans uphill |
 | Surrounded Regions | A | flood from the border |
 | Rotting Oranges | B | multi-source, rings = minutes |
-| Walls and Gates | B | multi-source from gates |
 | 01 Matrix | B | multi-source from zeros |
 | Shortest Path in Binary Matrix | B | 8 dirs, count cells |
 | Is Graph Bipartite | D | two-colouring |
-| Number of Connected Components in an Undirected Graph | A | count DFS starts |
-| Graph Valid Tree | A | n−1 edges and connected |
-| Keys and Rooms | A | DFS over keys |
-| Shortest Bridge | A + B | DFS one island, BFS out |
-| Nearest Exit from Entrance in Maze | B | first border cell |
-| Number of Enclaves | A | flood from the border, count the rest |
-| Open the Lock | C | string states, deadends as visited |
-| Snakes and Ladders | C | squares as nodes, \`toRC\` |
-| Minimum Knight Moves | C | symmetry, \`"x,y"\` keys |
 | Word Ladder | C | neighbour generation; bidirectional follow-up |
-| Bus Routes | C | routes as nodes |
-| Robot Room Cleaner | E | relative frame, back up |
 
 ## 9. Where people fall down in the room
 

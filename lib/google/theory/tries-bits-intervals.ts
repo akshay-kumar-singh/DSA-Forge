@@ -155,27 +155,12 @@ function eraseOverlapIntervals(intervals) {
 | Merge Intervals | intervals | sort by start; extend or push |
 | Insert Interval | intervals | three phases |
 | Non-overlapping Intervals | greedy | sort by **end** |
-| Maximum XOR of Two Numbers in an Array | binary trie | prefer the opposite bit |
-| Sum of Two Integers | bits | XOR + shifted carry |
-| Longest Word in Dictionary | trie | only through \`end\` nodes |
-| Replace Words | trie | stop at the first end |
 | Design Search Autocomplete System | trie | counts per node; design bridge |
 | Single Number | bits | XOR all |
 | Number of 1 Bits | bits | Kernighan |
 | Meeting Rooms | intervals | sort, adjacent check |
-| Reverse Bits | bits | 32 iterations, \`>>> 0\` |
 | Missing Number | bits / maths | XOR with indices, or \`n(n+1)/2 − sum\` |
-| Interval List Intersections | intervals | two pointers |
-| My Calendar I | intervals | conflict test; sweep line follow-ups |
-| Employee Free Time | intervals | merge, then gaps |
-| Minimum Interval to Include Each Query | sweep + heap | offline queries |
-| The Skyline Problem | sweep + heap | max changes → output |
-| Gas Station | greedy | restart after the deepest deficit |
 | Partition Labels | greedy | last occurrence |
-| Hand of Straights | greedy | from the smallest |
-| Merge Triplets to Form Target Triplet | greedy | filter, then cover |
-| Valid Parenthesis String | greedy | \`[lo, hi]\` range |
-| Palindrome Pairs | trie / hash | prefix–suffix splits |
 
 ## 6. Where people fall down in the room
 

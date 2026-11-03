@@ -2,18 +2,14 @@ import React from 'react';
 import { Target, X } from 'lucide-react';
 import ForgeStats from './ForgeStats';
 import ProblemList from './ProblemList';
-import SpacedRepetition from './SpacedRepetition';
 import { DSA_PATTERNS } from '@/lib/problems';
 
 interface MissionsSidebarProps {
   selectedProblem: string;
   masteredProblems: string[];
-  lastReviewDate: Record<string, string>;
-  reviewCount: Record<string, number>;
   onSelectProblem: (p: string) => void;
   onGoHome: () => void;
   onToggleMastered: (p: string) => void;
-  onMarkRevised: (p: string) => void;
   onClose: () => void;
 }
 
@@ -22,12 +18,9 @@ const TOTAL_PROBLEMS = DSA_PATTERNS.reduce((acc, p) => acc + p.problems.length, 
 const MissionsSidebar = React.memo(function MissionsSidebar({
   selectedProblem,
   masteredProblems,
-  lastReviewDate,
-  reviewCount,
   onSelectProblem,
   onGoHome,
   onToggleMastered,
-  onMarkRevised,
   onClose,
 }: MissionsSidebarProps) {
   return (
@@ -55,15 +48,6 @@ const MissionsSidebar = React.memo(function MissionsSidebar({
       <ForgeStats
         masteredCount={masteredProblems.length}
         totalProblems={TOTAL_PROBLEMS}
-      />
-
-      {/* Spaced repetition — mastered problems due for revision */}
-      <SpacedRepetition
-        lastReviewDate={lastReviewDate}
-        reviewCount={reviewCount}
-        masteredProblems={masteredProblems}
-        onSelectProblem={onSelectProblem}
-        onMarkRevised={onMarkRevised}
       />
 
       {/* Problem List */}

@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, ChevronDown, ExternalLink, X, Code2, Shuffle, CalendarDays, Zap, BookOpen } from 'lucide-react';
 import { clsx } from 'clsx';
-import SpacedRepetition from '@/components/forge/sidebar/SpacedRepetition';
 import { GOOGLE_SECTIONS, GOOGLE_TOTAL, GOOGLE_PROBLEMS, GOOGLE_SECTION_OF, leetcodeSlug } from '@/lib/google/problems';
 import { fmtDate } from '@/lib/google/plan';
 import type { PlanDay, GoogleProblem } from '@/lib/google/types';
@@ -15,8 +14,6 @@ interface Props {
   /** Section whose pattern notes are open in place of a problem */
   theorySection: string | null;
   mastered: string[];
-  lastReviewDate: Record<string, string>;
-  reviewCount: Record<string, number>;
   focus?: SidebarFocus;
   onSelect: (p: string) => void;
   onSelectTheory: (sectionId: string) => void;
@@ -24,9 +21,6 @@ interface Props {
   onDrill?: () => void;
   /** problem → plan day it is scheduled on (from lib/google/plan) */
   schedule?: Map<string, PlanDay>;
-  /** problems that are on the plan only as an optional bonus */
-  bonus?: Set<string>;
-  onMarkRevised: (p: string) => void;
   onRandomUnseen: () => void;
   onClose: () => void;
 }
@@ -34,7 +28,7 @@ interface Props {
 const shortDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 const GoogleSidebar = React.memo(function GoogleSidebar({
-  selectedProblem, theorySection, mastered, lastReviewDate, reviewCount, focus, onSelect, onSelectTheory, onToggleMastered, onMarkRevised, onRandomUnseen, onClose, schedule, bonus, onDrill,
+  selectedProblem, theorySection, mastered, focus, onSelect, onSelectTheory, onToggleMastered, onRandomUnseen, onClose, schedule, onDrill,
 }: Props) {
   const listRef = useRef<HTMLDivElement>(null);
   const selRef = useRef<HTMLDivElement | null>(null);
@@ -89,7 +83,7 @@ const GoogleSidebar = React.memo(function GoogleSidebar({
   }, [selectedProblem, open]);
 
   const pct = Math.min((mastered.length / GOOGLE_TOTAL) * 100, 100);
-  const rank = mastered.length >= 300 ? 'L4 ready' : mastered.length >= 200 ? 'L3 ready' : mastered.length >= 100 ? 'Phone-screen ready' : mastered.length >= 30 ? 'Warming up' : 'Day one';
+  const rank = pct >= 80 ? 'L4 ready' : pct >= 53 ? 'L3 ready' : pct >= 27 ? 'Phone-screen ready' : pct >= 8 ? 'Warming up' : 'Day one';
 
   return (
     <div className="h-full w-full min-w-0 flex flex-col overflow-hidden gp-side border-r">
@@ -111,10 +105,6 @@ const GoogleSidebar = React.memo(function GoogleSidebar({
           <span className="gp-chip gp-chip-xs gp-chip-blue">{rank}</span>
         </div>
         <div className="gp-track h-1.5"><div className="gp-bar" style={{ width: `${pct}%` }} /></div>
-      </div>
-
-      <div className="[&_.forge-card]:!bg-[var(--gp-surface-2)] [&_.forge-card]:!border-[var(--gp-border)]">
-        <SpacedRepetition lastReviewDate={lastReviewDate} reviewCount={reviewCount} masteredProblems={mastered} onSelectProblem={onSelect} onMarkRevised={onMarkRevised} />
       </div>
 
       <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 pb-4 pt-2 space-y-0.5">
@@ -149,14 +139,14 @@ const GoogleSidebar = React.memo(function GoogleSidebar({
                           <button onClick={() => onSelect(pr.name)} className={clsx('gp-side-item', isSel && 'gp-side-item-active')}>
                             <span className="flex-1 min-w-0 truncate">{pr.name}</span>
                             {pr.design && <span className="gp-chip gp-chip-xs gp-chip-purple">design</span>}
-                            {day && <span className={clsx('text-[10.5px] font-normal tabular-nums shrink-0', bonus?.has(pr.name) ? 'gp-t3 opacity-70' : 'gp-t3')} title={`Plan: day ${day.day + 1} · ${fmtDate(day.date)}${bonus?.has(pr.name) ? ' · bonus' : ''}`}>{shortDate(day.date)}</span>}
+                            {day && <span className="text-[10.5px] font-normal tabular-nums shrink-0 gp-t3" title={`Plan: day ${day.day + 1} · ${fmtDate(day.date)}`}>{shortDate(day.date)}</span>}
                             <span className={clsx('gp-diff', `gp-diff-${pr.difficulty}`)}>{pr.difficulty[0].toUpperCase()}</span>
                           </button>
                         </div>
                         {isSel && (
                           <div className="ml-8 mt-1 mb-1.5 pr-2 space-y-1">
                             {pr.note && <p className="text-[11.5px] gp-t2 leading-snug">{pr.note}</p>}
-                            {schedule?.get(pr.name) && (() => { const d = schedule.get(pr.name)!; return <p className="text-[11px] gp-t3 flex items-center gap-1"><CalendarDays size={10} />Plan: day {d.day + 1} · {fmtDate(d.date)} · W{d.week}{bonus?.has(pr.name) ? ' · bonus' : ''}</p>; })()}
+                            {schedule?.get(pr.name) && (() => { const d = schedule.get(pr.name)!; return <p className="text-[11px] gp-t3 flex items-center gap-1"><CalendarDays size={10} />Plan: day {d.day + 1} · {fmtDate(d.date)} · W{d.week}</p>; })()}
                             {schedule && !schedule.get(pr.name) && <p className="text-[11px] gp-t3 flex items-center gap-1"><CalendarDays size={10} />Extra — not on the plan.</p>}
                             {slug && <a href={`https://leetcode.com/problems/${slug}/`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11.5px] gp-link">Problem statement on LeetCode <ExternalLink size={10} /></a>}
                           </div>
@@ -176,12 +166,10 @@ const GoogleSidebar = React.memo(function GoogleSidebar({
 
 export default GoogleSidebar;
 
-/** Random problem that isn't mastered yet (optionally within a section). */
+/** Random problem that isn't mastered yet (optionally within a section); a fully mastered section re-runs one of its own. */
 export function pickUnseen(mastered: string[], sectionId?: string): string {
-  const pool = (sectionId ? GOOGLE_SECTIONS.filter(s => s.id === sectionId) : GOOGLE_SECTIONS)
-    .flatMap(s => s.problems.map(p => p.name))
-    .filter(n => !mastered.includes(n));
-  const all = Object.keys(GOOGLE_PROBLEMS);
-  const src = pool.length ? pool : all;
+  const inScope = (sectionId ? GOOGLE_SECTIONS.filter(s => s.id === sectionId) : GOOGLE_SECTIONS).flatMap(s => s.problems.map(p => p.name));
+  const pool = inScope.filter(n => !mastered.includes(n));
+  const src = pool.length ? pool : inScope.length ? inScope : Object.keys(GOOGLE_PROBLEMS);
   return src[Math.floor(Math.random() * src.length)];
 }

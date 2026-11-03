@@ -1,13 +1,12 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { ArrowUpRight, Check, RotateCcw, MessageCircleQuestion } from 'lucide-react';
+import { ArrowUpRight, Check, MessageCircleQuestion } from 'lucide-react';
 import type { PlanTask, TaskItem, DeepLink, GoogleTab } from '@/lib/google/types';
 
 export const KIND: Record<PlanTask['kind'], { label: string; chip: string }> = {
   theory: { label: 'Theory', chip: 'gp-chip-blue' },
   solve: { label: 'Solve', chip: 'gp-chip-blue' },
-  revise: { label: 'Revise', chip: 'gp-chip-purple' },
   timed: { label: 'Timed set', chip: 'gp-chip-yellow' },
   drill: { label: 'Drill', chip: 'gp-chip-yellow' },
   template: { label: 'Template', chip: 'gp-chip-purple' },
@@ -62,9 +61,8 @@ export default function TaskRow({ task, done, items = [], onToggle, onTab, onAsk
         {items.length > 0 && !done && (
           <div className="gp-pill-list pl-0.5">
             {items.map((it, i) => it.link ? (
-              <button key={i} onClick={() => go(it.link)} className={clsx('gp-item', it.done && 'gp-item-done', it.optional && !it.done && 'opacity-70')} title={it.optional ? `Bonus — optional. ${it.sub ?? ''}` : it.sub}>
+              <button key={i} onClick={() => go(it.link)} className={clsx('gp-item', it.done && 'gp-item-done')} title={it.sub}>
                 {it.done && <Check size={12} className="gp-green" />}
-                {it.again && <RotateCcw size={11} className="gp-t3" />}
                 <span>{it.label}</span>
                 {it.sub && <span className="gp-t3 font-normal text-[11px] truncate max-w-[220px]">· {it.sub}</span>}
               </button>

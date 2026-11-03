@@ -17,7 +17,6 @@ interface Props {
   section: GoogleSection;
   store: GoogleStore;
   schedule: Map<string, PlanDay>;
-  bonus: Set<string>;
   onOpenProblem: (name: string) => void;
 }
 
@@ -26,7 +25,7 @@ interface Props {
  * shape, worked examples, diagrams), which the user can rewrite in place
  * and sketch under. Edits and sketches live in the state, per section.
  */
-export default function TheoryView({ theme, section, store, schedule, bonus, onOpenProblem }: Props) {
+export default function TheoryView({ theme, section, store, schedule, onOpenProblem }: Props) {
   const s = store.state;
   const builtIn = theoryFor(section);
   const text = s.theory[section.id] ?? builtIn;
@@ -77,7 +76,7 @@ export default function TheoryView({ theme, section, store, schedule, bonus, onO
               const done = s.mastered.includes(p.name);
               const d = schedule.get(p.name);
               return (
-                <button key={p.name} onClick={() => onOpenProblem(p.name)} className={clsx('gp-item', done && 'gp-item-done', bonus.has(p.name) && !done && 'opacity-70')} title={`${p.difficulty}${d ? ` · day ${d.day + 1} · ${fmtDate(d.date)}` : ''}${bonus.has(p.name) ? ' · bonus' : ''}`}>
+                <button key={p.name} onClick={() => onOpenProblem(p.name)} className={clsx('gp-item', done && 'gp-item-done')} title={`${p.difficulty}${d ? ` · day ${d.day + 1} · ${fmtDate(d.date)}` : ''}`}>
                   {done && <Check size={12} className="gp-green" />}
                   <span>{p.name}</span>
                   <span className={clsx('gp-diff', `gp-diff-${p.difficulty}`)}>{p.difficulty[0].toUpperCase()}</span>

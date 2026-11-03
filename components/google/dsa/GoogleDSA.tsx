@@ -20,8 +20,7 @@ import { getGoogleStarterCode } from '@/lib/google/starter';
 import { runGoogleCode } from '@/lib/google/runner';
 import { buildGoogleCoachPrompt, buildCodingInterviewerPrompt, buildTheoryCoachPrompt, parseGrade, stripGradeBlock } from '@/lib/google/ai';
 import { theoryFor } from '@/lib/google/theory';
-import { getIntervalDays, isDueForRevision } from '@/lib/revision';
-import { planFor, problemSchedule, bonusProblems } from '@/lib/google/plan';
+import { planFor, problemSchedule } from '@/lib/google/plan';
 
 export interface MockHandlers {
   problem: string;
@@ -89,7 +88,6 @@ export default function GoogleDSA({ theme, onToggleTheme, store, orientation, ed
   const language = s.language;
   const codeKey = `${selected}-${language}`;
   const schedule = useMemo(() => problemSchedule(planFor(s.planStart)), [s.planStart]);
-  const bonus = useMemo(() => bonusProblems(planFor(s.planStart)), [s.planStart]);
   if (!s.codeMap[codeKey]) s.codeMap[codeKey] = getGoogleStarterCode(selected, language); // ensure starter (no rerender needed)
   const code = s.codeMap[codeKey];
   const note = s.notes[selected] ?? '';
@@ -177,31 +175,17 @@ export default function GoogleDSA({ theme, onToggleTheme, store, orientation, ed
   }, []);
   const handleSelectTheory = useCallback((id: string) => { if (sectionById(id)) setTheorySection(id); }, []);
 
-  // ── Mastered / revised (same ladder as the Forge: 7 → 14 → 30) ──
+  // ── Mastered ──
   const handleToggleMastered = useCallback((p: string) => {
     const was = s.mastered.includes(p);
     store.update(st => {
       st.mastered = was ? st.mastered.filter(x => x !== p) : [...st.mastered, p];
-      st.lastReviewDate[p] = new Date().toISOString();
-      if (!was) st.reviewCount[p] = 0;
     });
     if (was) toast.info(`${p} is back on the active list.`);
     else toast.success('Mastered — Prep track.', { description: p, duration: 4000 });
     store.save({ silent: true });
     trackGoogle(was ? 'unmastered' : 'mastered', p);
   }, [s, store]);
-
-  const handleMarkRevised = useCallback((p: string) => {
-    let next = 0;
-    store.update(st => {
-      next = (st.reviewCount[p] ?? 0) + 1;
-      st.reviewCount[p] = next;
-      st.lastReviewDate[p] = new Date().toISOString();
-    });
-    toast.success(`Revision logged: ${p}`, { description: `Next review in ${getIntervalDays(next)} days.` });
-    store.save({ silent: true });
-    trackGoogle('revised', p);
-  }, [store]);
 
   // ── Editor callbacks ──
   const handleCodeChange = useCallback((c: string) => { store.touchCode(`${selected}-${language}`, c); }, [store, selected, language]);
@@ -221,12 +205,8 @@ export default function GoogleDSA({ theme, onToggleTheme, store, orientation, ed
   }, [s, selected, language]);
   const handleSave = useCallback(() => {
     if (!isMock) trackGoogle('save', selected);
-    store.save().then(() => {
-      if (!isMock && isDueForRevision(selected, s.lastReviewDate, s.reviewCount, s.mastered)) {
-        toast(`"${selected}" is due for revision — finished revising it?`, { action: { label: '✓ Mark revised', onClick: () => handleMarkRevised(selected) }, duration: 12000 });
-      }
-    });
-  }, [store, isMock, selected, s, handleMarkRevised]);
+    store.save();
+  }, [store, isMock, selected]);
   const handleRandom = useCallback(() => handleSelect(pickUnseen(s.mastered)), [handleSelect, s.mastered]);
 
   // ── Mock: end & grade ──
@@ -274,16 +254,12 @@ export default function GoogleDSA({ theme, onToggleTheme, store, orientation, ed
                   selectedProblem={selected}
                   theorySection={theorySection}
                   schedule={schedule}
-                  bonus={bonus}
                   mastered={s.mastered}
-                  lastReviewDate={s.lastReviewDate}
-                  reviewCount={s.reviewCount}
                   focus={focus}
                   onSelect={handleSelect}
                   onSelectTheory={handleSelectTheory}
                   onToggleMastered={handleToggleMastered}
                   onDrill={() => setDrillOpen(true)}
-                  onMarkRevised={handleMarkRevised}
                   onRandomUnseen={handleRandom}
                   onClose={() => setShowLeft(false)}
                 />
@@ -294,7 +270,7 @@ export default function GoogleDSA({ theme, onToggleTheme, store, orientation, ed
 
           <Panel id="g-editor" minSize="30%" className="min-w-0 min-h-0 overflow-hidden">
             {theorySec ? (
-              <TheoryView theme={theme} section={theorySec} store={store} schedule={schedule} bonus={bonus} onOpenProblem={handleSelect} />
+              <TheoryView theme={theme} section={theorySec} store={store} schedule={schedule} onOpenProblem={handleSelect} />
             ) : (
             <EditorPanel
               theme={theme}

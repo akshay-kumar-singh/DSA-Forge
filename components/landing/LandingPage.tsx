@@ -2,7 +2,7 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Zap, Target, Shield, ChevronRight, Sun, Moon, Flame, Clock, Code2, Network, Users, Timer, FlaskConical } from 'lucide-react';
+import { Zap, Target, Shield, ChevronRight, Sun, Moon, Flame, Code2, Network, Users, Timer, FlaskConical } from 'lucide-react';
 import { useGoogleSummary } from '@/components/google/useGoogleSummary';
 import { planFor, computePlanStatus, EMPTY_START } from '@/lib/google/plan';
 import { GOOGLE_TOTAL } from '@/lib/google/problems';
@@ -144,7 +144,7 @@ function NeetCodeCard({ masteredCount, totalProblems, onEnter }: { masteredCount
       <div className="mt-3 grid grid-cols-2 gap-2">
         {[
           { icon: Code2, label: 'Divisions', value: `${DSA_PATTERNS.length}` },
-          { icon: Clock, label: 'Revision', value: '7 → 14 → 30 days' },
+          { icon: Shield, label: 'Languages', value: 'JS · PY · Java · C++' },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="rounded-lg bg-bg-base/70 border border-border-subtle px-2 py-1.5">
             <div className="text-[9px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1"><Icon size={10} className="text-blue-400" />{label}</div>

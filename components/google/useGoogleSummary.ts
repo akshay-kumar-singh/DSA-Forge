@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { loadCloud, loadLocal } from '@/lib/google/storage';
-import { planFor, computePlanStatus } from '@/lib/google/plan';
+import { planFor, computePlanStatus, autoTickPlan } from '@/lib/google/plan';
 import { GOOGLE_TOTAL } from '@/lib/google/problems';
 import { DESIGN_PROMPTS } from '@/lib/google/system-design';
 import { STORY_SEEDS } from '@/lib/google/behavioural';
@@ -29,7 +29,10 @@ export interface GoogleSummary {
 
 function summarise(state: GoogleState): GoogleSummary {
   const plan = planFor(state.planStart);
-  const st = computePlanStatus(plan, state);
+  // Same view as the Prep page: what mastery already proves counts as done (on a copy — read-only here).
+  const ticked = { ...state, planDone: { ...state.planDone } };
+  autoTickPlan(plan, ticked);
+  const st = computePlanStatus(plan, ticked);
   const graded = state.mocks.filter(m => m.score != null);
   return {
     daysLeft: st.daysLeft, totalDays: st.totalDays, pct: st.completedDays / st.totalDays,

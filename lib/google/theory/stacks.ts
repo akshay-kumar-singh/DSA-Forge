@@ -169,11 +169,8 @@ class MinStack {
 | Exclusive Time of Functions | A | top is running; \`prev\` bookkeeping |
 | Design a Stack With Increment Operation | D | lazy increment array |
 | Online Stock Span | B | \`[price, span]\` accumulate |
-| Sum of Subarray Minimums | B | prev-less × next-less-or-equal; mod 1e9+7 |
 | Basic Calculator | A | push result+sign on \`(\` |
 | Largest Rectangle in Histogram | C | sentinel 0, width \`i − left − 1\` |
-| Longest Valid Parentheses | C/A | base index −1 |
-| Number of Visible People in a Queue | B | right to left, count pops (+1) |
 
 ## 7. Where people fall down in the room
 

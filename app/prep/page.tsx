@@ -175,7 +175,7 @@ export default function InterviewPrepPage() {
     const week = PLAN_WEEKS[day.week];
     const ph = phaseOf(day.week);
     const tasks = day.tasks.map((t, i) => {
-      const items = resolveTaskItems(t, s).map(it => `${it.label}${it.sub ? ` (${it.sub})` : ''}${it.done ? ' ✓' : ''}${it.optional ? ' [bonus]' : ''}`).join('; ');
+      const items = resolveTaskItems(t, s).map(it => `${it.label}${it.sub ? ` (${it.sub})` : ''}${it.done ? ' ✓' : ''}`).join('; ');
       return `${i + 1}. [${t.kind}] ${t.text}${s.planDone[t.id] ? ' — DONE' : ''}${items ? `\n   items: ${items}` : ''}`;
     }).join('\n');
     const gate = ph.gate.map((g, i) => `- ${g}${s.planDone[`gate-${ph.id}-${i}`] ? ' ✓' : ''}\n  how: ${ph.gateHelp[i]}`).join('\n');

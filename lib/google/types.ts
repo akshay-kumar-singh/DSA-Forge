@@ -87,17 +87,34 @@ export interface StarStory {
 // ── Plan ────────────────────────────────────────────
 export type PhaseId = 'P0' | 'P1' | 'P2' | 'P3' | 'P4';
 
+/** A one-off task the roadmap puts on a particular day: a mock, a design run, an admin step… */
+export interface PlanSpecial { text: string; link?: DeepLink; kind?: TaskKind; items?: TaskItem[] }
+
 export interface PlanWeek {
   week: number;
   phase: PhaseId;
   theme: string;
   detail: string;
-  /** DSA section ids to draw new problems from this week (empty = maintenance only) */
+  /** DSA section this week draws its problems from (empty = no problems this week) */
   sections: string[];
-  /** Extra one-off tasks for the week (mocks, outreach, applications…) */
-  specials?: { day: number; text: string; link?: DeepLink; kind?: TaskKind; items?: TaskItem[] }[];
-  /** True → coding drops to maintenance (90 min spaced repetition, no new patterns) */
-  maintenance?: boolean;
+  /**
+   * True → a pattern week sized to its section: as many days as its problems
+   * need at two a day (theory → easy → hard → timed set → the two toughest).
+   * Otherwise the week is a fixed run of `days` days.
+   */
+  block?: boolean;
+  /** Fixed weeks: length in days (default 7) */
+  days?: number;
+  /**
+   * Fixed weeks with a section: how its problems run —
+   * 'week' the pattern-week shape over seven days · 'daily' two a day · 'timed' two graded rounds a weekday.
+   * Days that carry a mock get no problems.
+   */
+  dsa?: 'week' | 'daily' | 'timed';
+  /** One-off tasks, by day of the week (fixed weeks) */
+  specials?: (PlanSpecial & { day: number })[];
+  /** Pattern weeks: whole days added after the problems (mock loops, comprehension, gate checks) */
+  extraDays?: PlanSpecial[][];
 }
 
 export interface PlanPhase {
@@ -120,7 +137,7 @@ export interface DeepLink {
   theory?: boolean;      // dsa tab: open the section's pattern notes instead of a problem
 }
 
-export type TaskKind = 'theory' | 'solve' | 'revise' | 'timed' | 'drill' | 'template' | 'admin' | 'design' | 'behavioural' | 'mock' | 'comprehension' | 'outreach' | 'apply' | 'special' | 'rest';
+export type TaskKind = 'theory' | 'solve' | 'timed' | 'drill' | 'template' | 'admin' | 'design' | 'behavioural' | 'mock' | 'comprehension' | 'outreach' | 'apply' | 'special' | 'rest';
 
 export interface PlanTask {
   id: string;
@@ -136,8 +153,8 @@ export interface PlanTask {
   /**
    * Concrete items. Problem tasks get theirs at build time (every problem is
    * assigned to exactly one day — see buildPlan); setup tasks carry static
-   * explanations; the rest (revision due, designs, stories, mocks) are
-   * resolved from live state in lib/google/today.ts.
+   * explanations; the rest (designs, stories, mocks) are resolved from live
+   * state in lib/google/today.ts.
    */
   items?: TaskItem[];
 }
@@ -148,10 +165,6 @@ export interface TaskItem {
   sub?: string;
   link?: DeepLink;
   done?: boolean;
-  /** A re-solve of something already scheduled earlier (never auto-ticked from mastery) */
-  again?: boolean;
-  /** A bonus problem: shown on the day, never required to complete it */
-  optional?: boolean;
 }
 
 export interface PlanDay {
@@ -212,6 +225,7 @@ export interface GoogleState {
   codeMap: Record<string, string>;         // `${problem}-${lang}`
   notes: Record<string, string>;           // problem / prompt id / story id → text
   mastered: string[];
+  // From the retired revision feature: kept and saved exactly as they are, no longer read or written.
   lastReviewDate: Record<string, string>;
   reviewCount: Record<string, number>;
   designs: Record<string, string>;         // prompt id → excalidraw elements JSON

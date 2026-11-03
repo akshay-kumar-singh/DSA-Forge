@@ -192,25 +192,13 @@ function lowestCommonAncestor(root, p, q) {
 | Invert Binary Tree | return-up | swap, recurse |
 | Maximum Depth of Binary Tree | return-up | then iterative BFS |
 | Diameter of Binary Tree | A | record l + r, return 1 + max |
-| Balanced Binary Tree | A | −1 sentinel |
-| Same Tree | B | pairwise |
-| Symmetric Tree | B | mirror(l, r) |
 | Subtree of Another Tree | B | sameTree at every node; serialise for the follow-up |
-| Binary Tree Inorder Traversal | iterative | explicit stack; Morris if asked O(1) |
-| Count Complete Tree Nodes | E | depths of extremes |
 | Binary Tree Level Order Traversal | D | size per level |
 | Binary Tree Right Side View | D | last of the level |
-| Binary Tree Zigzag Level Order Traversal | D | reverse alternate levels |
 | Count Good Nodes in Binary Tree | pass-down | max so far |
 | Path Sum II | C | copy the path; backtrack |
-| Sum Root to Leaf Numbers | pass-down | acc·10 + val |
 | Lowest Common Ancestor of a Binary Tree | E | both sides non-null |
 | All Nodes Distance K in Binary Tree | E | parent map + BFS |
-| Binary Tree Vertical Order Traversal | D | BFS with column index |
-| Flatten Binary Tree to Linked List | E | right, left, prev |
-| Populating Next Right Pointers in Each Node | D | use the built \`next\`s |
-| Boundary of Binary Tree | C | three passes |
-| Step-By-Step Directions From a Binary Tree Node to Another | C | common prefix, U's |
 | Binary Tree Maximum Path Sum | A | drop negative arms |
 
 ## 9. Where people fall down in the room

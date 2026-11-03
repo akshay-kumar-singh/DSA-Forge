@@ -169,8 +169,6 @@ If the interviewer says "DP works but can you do better?" — these are the ones
 | Problem | Sub-pattern | State |
 |---|---|---|
 | Climbing Stairs | B | ways to reach step i |
-| Min Cost Climbing Stairs | B | min cost to stand on i |
-| Counting Bits | B | bits[i >> 1] + (i & 1) |
 | House Robber | A | best up to i |
 | House Robber II | A | two linear runs |
 | Coin Change | B | min coins for amount a |
@@ -181,17 +179,6 @@ If the interviewer says "DP works but can you do better?" — these are the ones
 | Decode Ways | B | ways for prefix i; zeros |
 | Longest Palindromic Substring | C | expand around centre |
 | Maximum Product Subarray | C | max & min ending at i |
-| Combination Sum IV | B | ordered: amount outer |
-| Delete and Earn | A | bucket then rob |
-| Palindromic Substrings | C | expand around centre, count |
-| Perfect Squares | B | coins = squares |
-| Maximum Sum Circular Subarray | C | max vs total − min |
-| Number of Longest Increasing Subsequence | C | dp + cnt |
-| Jump Game II | greedy | layers |
-| Best Time to Buy and Sell Stock with Cooldown | A | hold / sold / rest |
-| Paint House | A | per-colour rolling mins |
-| Minimum Cost For Tickets | B | by day, three passes back |
-| Arithmetic Slices | C | run length ending at i |
 
 ## 9. Where people fall down in the room
 

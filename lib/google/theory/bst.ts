@@ -143,25 +143,12 @@ function deserialize(data) {
 
 | Problem | Sub-pattern | The one thing to remember |
 |---|---|---|
-| Convert Sorted Array to Binary Search Tree | D | middle is the root |
-| Range Sum of BST | A | prune by comparing with lo/hi |
-| Closest Binary Search Tree Value | A | walk, keep best |
 | Validate Binary Search Tree | B | ranges, strict |
 | Kth Smallest Element in a BST | C | iterative in-order; augment for the follow-up |
 | Lowest Common Ancestor of a Binary Search Tree | A | split point, iterative |
-| Insert into a Binary Search Tree | A | walk to null |
 | Delete Node in a BST | B | successor replacement |
-| Inorder Successor in BST | A | remember when going left |
 | Construct Binary Tree from Preorder and Inorder Traversal | D | root = pre[0]; index map |
 | Binary Search Tree Iterator | C | left-spine stack |
-| Trim a Binary Search Tree | A | three cases |
-| Recover Binary Search Tree | B/C | in-order, first/second |
-| Convert BST to Greater Tree | C | reverse in-order, running sum |
-| Construct Binary Tree from Inorder and Postorder Traversal | D | consume post from the end, right first |
-| Maximum Binary Tree | D | monotonic stack for O(n) |
-| Unique Binary Search Trees | D | Catalan DP |
-| Find Leaves of Binary Tree | E | group by height |
-| Balance a Binary Search Tree | D | in-order → array → build |
 | Serialize and Deserialize Binary Tree | E | pre-order with \`#\` |
 
 ## 8. Where people fall down in the room

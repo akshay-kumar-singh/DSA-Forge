@@ -147,25 +147,14 @@ A heap of \`[value, listIndex, positionInList]\` — one entry per list. Pop the
 | Problem | Sub-pattern | Heap contents / key |
 |---|---|---|
 | Kth Largest Element in a Stream | A | size-K min-heap kept alive |
-| Last Stone Weight | B | max-heap of stones |
 | Kth Largest Element in an Array | A | size-K min-heap vs quickselect |
 | K Closest Points to Origin | A | size-K max-heap by \`x²+y²\` |
-| Top K Frequent Words | A | comparator: freq asc, word desc |
 | Task Scheduler | B | max-heap of counts + cooldown queue |
 | Reorganize String | B | max-heap + the one you just used |
-| Sort Characters By Frequency | A | counts, sort/heap by freq |
 | Meeting Rooms II | C | min-heap of end times |
-| Ugly Number II | B | min-heap + Set |
-| Furthest Building You Can Reach | C | min-heap of the biggest climbs |
 | Single-Threaded CPU | C | \`[duration, index]\`, time jumps |
-| Process Tasks Using Servers | C | free and busy heaps |
 | Design Twitter | E | K-way merge of followee lists |
 | Find Median from Data Stream | D | low max-heap, high min-heap |
-| Smallest Range Covering Elements from K Lists | E | \`[val, list, pos]\` + running max |
-| Minimum Cost to Hire K Workers | C | sort by ratio, size-k max-heap of quality |
-| IPO | C | affordable projects max-heap |
-| Sliding Window Median | D | two heaps + lazy deletion |
-| Maximum Frequency Stack | F | freq → stack |
 
 ## 9. Where people fall down in the room
 
