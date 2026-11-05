@@ -38,7 +38,7 @@ export function resolveTaskItems(task: PlanTask, state: GoogleState): TaskItem[]
       const id = task.link?.id;
       if (!id) return [];
       const idx = STORY_SEEDS.findIndex(s => s.id === id);
-      const group = STORY_SEEDS.slice(idx, idx + 4);
+      const group = STORY_SEEDS.slice(idx, idx + (task.count ?? 4)); // one story per task in the weekly rhythm
       return group.map(s => {
         const st = state.stories[s.id];
         return { label: s.title, sub: s.drawFrom, link: { tab: 'behavioural', id: s.id }, done: !!(st && st.situation && st.action && st.result) };

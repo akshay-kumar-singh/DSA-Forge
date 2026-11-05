@@ -98,23 +98,17 @@ export interface PlanWeek {
   /** DSA section this week draws its problems from (empty = no problems this week) */
   sections: string[];
   /**
-   * True → a pattern week sized to its section: as many days as its problems
-   * need at two a day (theory → easy → hard → timed set → the two toughest).
-   * Otherwise the week is a fixed run of `days` days.
+   * True → a pattern block sized to its section (theory → easy → hard →
+   * timed set → the two toughest). From W6 on, design, stories and rounds
+   * take turns with it in the weekly rhythm.
    */
   block?: boolean;
-  /** Fixed weeks: length in days (default 7) */
-  days?: number;
-  /**
-   * Fixed weeks with a section: how its problems run —
-   * 'week' the pattern-week shape over seven days · 'daily' two a day · 'timed' two graded rounds a weekday.
-   * Days that carry a mock get no problems.
-   */
-  dsa?: 'week' | 'daily' | 'timed';
-  /** One-off tasks, by day of the week (fixed weeks) */
+  /** True → this week's work is spread over the other weeks by the weekly rhythm; it has no days of its own */
+  woven?: boolean;
+  /** The weeks after the last DSA block: what is left of design, stories and rounds, then the taper */
+  tail?: 'interview' | 'taper';
+  /** Week 0 only: one-off tasks by day */
   specials?: (PlanSpecial & { day: number })[];
-  /** Pattern weeks: whole days added after the problems (mock loops, comprehension, gate checks) */
-  extraDays?: PlanSpecial[][];
 }
 
 export interface PlanPhase {

@@ -66,7 +66,7 @@ export default function PlanPage({ store, plan, status, onTab, onAsk, focus }: P
         {/* Phase stepper */}
         <div className="gp-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <div className="gp-label">Five phases · 27 weeks</div>
+            <div className="gp-label">Five phases · DSA, design, stories and rounds take turns every week</div>
             <button onClick={jumpToCurrent} className="gp-btn gp-btn-sm"><LocateFixed size={13} />Jump to today</button>
           </div>
           <div className="grid grid-cols-5 gap-2">
@@ -115,7 +115,8 @@ export default function PlanPage({ store, plan, status, onTab, onAsk, focus }: P
               <span className="text-xs gp-t3">weeks {ph.weeks[0]}–{ph.weeks[1]}</span>
             </div>
 
-            {PLAN_WEEKS.filter(w => w.phase === ph.id).map(w => {
+            {/* Woven weeks have no days of their own — their work runs through the weekly rhythm */}
+            {PLAN_WEEKS.filter(w => w.phase === ph.id && byWeek[w.week].length > 0).map(w => {
               const days = byWeek[w.week];
               const done = days.filter(d => isDayDone(d, s.planDone)).length;
               const open = !!openWeeks[w.week];

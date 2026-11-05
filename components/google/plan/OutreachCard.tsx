@@ -2,8 +2,8 @@
 
 // ======================================================
 // Referral map & applications — the workstream the roadmap
-// calls a prerequisite. 25 named people, asks from week 18,
-// applications from week 20; Gate 3 reads its counts from here.
+// calls a prerequisite. 25 named people now; the plan schedules
+// the asks and the applications later; Gate 3 reads its counts from here.
 // ======================================================
 
 import React, { useState } from 'react';
@@ -131,7 +131,7 @@ export default function OutreachCard({ store, open, onToggle }: Props) {
 
       {open && (
         <div className="px-4 pb-4 space-y-3">
-          <p className="text-[12.5px] gp-t2 flex items-start gap-1.5"><Info size={13} className="shrink-0 mt-0.5 gp-t3" />Week 0: name 25 people, contact nobody. Week 18–19: 16 asks, two a day, each with a specific req link and a two-line XYZ summary. Week 20: applications go out — referral and direct application in the same week. Gate 3 reads &ldquo;in flight&rdquo; (asked / replied / referred) and the application count from this card.</p>
+          <p className="text-[12.5px] gp-t2 flex items-start gap-1.5"><Info size={13} className="shrink-0 mt-0.5 gp-t3" />Week 0: name 25 people, contact nobody. Later the plan schedules the asks — 16 of them in four rounds, each with a specific req link and a two-line XYZ summary — and then the applications, referral and direct application in the same week. Gate 3 reads &ldquo;in flight&rdquo; (asked / replied / referred) and the application count from this card.</p>
           <div className="flex items-center gap-1 flex-wrap">
             <button onClick={() => setTab('people')} className={clsx('gp-tab !h-8', tab === 'people' && 'gp-tab-active')}>People · {s.contacts.length}</button>
             <button onClick={() => setTab('apps')} className={clsx('gp-tab !h-8', tab === 'apps' && 'gp-tab-active')}>Applications · {s.applications.length}</button>
@@ -183,7 +183,7 @@ export default function OutreachCard({ store, open, onToggle }: Props) {
               </div>
             )
           ) : (
-            s.applications.length === 0 ? <Empty text="Nothing submitted — correct until week 20. A rejection before you are ready costs a 6–12 month cooldown." /> : (
+            s.applications.length === 0 ? <Empty text="Nothing submitted — correct until the plan sends the applications. A rejection before you are ready costs a 6–12 month cooldown." /> : (
               <div className="space-y-1.5">
                 {s.applications.map(a => (
                   <div key={a.id} className="grid grid-cols-[minmax(0,1.5fr)_auto_minmax(0,1fr)_minmax(0,1.6fr)_auto] gap-1.5 items-center">

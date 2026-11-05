@@ -43,7 +43,7 @@ export default function StatusCard({ status, compact = false }: { status: PlanSt
           <div>
             <div className="gp-label flex items-center gap-1"><Flag size={11} className="gp-red" />Apply window</div>
             <div className={clsx('gp-display font-bold gp-t1 mt-0.5', compact ? 'text-[15px]' : 'text-lg')}>{fmtDate(status.applyWindowOpens)}</div>
-            <div className="text-xs gp-t3">week 20 — never before</div>
+            <div className="text-xs gp-t3">the plan sends them — never before</div>
           </div>
           <div>
             <div className="gp-label">Status</div>
