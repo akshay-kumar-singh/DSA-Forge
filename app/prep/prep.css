@@ -269,6 +269,29 @@
 /* Pattern-notes editor: markdown source next to the live preview */
 .gp-md-editor { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; tab-size: 2; resize: none; }
 
+/* Model answers, stories and concept notes (components/google/shared/RichText) */
+.gp-rich { color: var(--gp-text-2); font-size: 13.5px; line-height: 1.65; }
+.gp-rich > * + * { margin-top: 6px; }
+.gp-rich p { margin: 0; }
+.gp-rich ul, .gp-rich ol { margin: 0; padding-left: 1.25em; }
+.gp-rich ul { list-style: disc; }
+.gp-rich ol { list-style: decimal; }
+.gp-rich li { margin: 3px 0; padding-left: 2px; }
+.gp-rich li::marker { color: var(--gp-kicker); }
+.gp-rich ul ul { margin-top: 3px; list-style: circle; }
+ul.gp-rich, ol.gp-rich { padding-left: 1.25em; }
+ul.gp-rich { list-style: disc; }
+ol.gp-rich { list-style: decimal; padding-left: 1.4em; }
+ul.gp-rich > li, ol.gp-rich > li { margin: 4px 0 0; padding-left: 2px; }
+ul.gp-rich > li::marker, ol.gp-rich > li::marker { color: var(--gp-kicker); }
+.gp-code { font-family: var(--font-mono); font-size: 0.86em; background: var(--gp-blue-wash); color: var(--gp-text); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.gp-pre { background: var(--gp-surface-2); border: 1px solid var(--gp-border); border-radius: 10px; padding: 10px 12px; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--gp-text); white-space: pre; }
+/* The model answer under a question: a quiet panel with a gold rule */
+.gp-model { background: var(--gp-surface-2); border: 1px solid var(--gp-border); border-left: 3px solid var(--gp-blue); border-radius: 4px 12px 12px 4px; padding: 12px 14px; }
+/* "Say it in 20 seconds" and "check before you say it" call-outs */
+.gp-callout { border: 1px solid color-mix(in srgb, var(--gp-blue) 35%, var(--gp-border)); background: var(--gp-blue-wash); border-radius: 12px; padding: 10px 14px; color: var(--gp-text); font-size: 13.5px; line-height: 1.6; }
+.gp-callout-warn { border-color: color-mix(in srgb, var(--gp-yellow) 40%, var(--gp-border)); background: var(--gp-yellow-wash); }
+
 /* Horizontal scroll as a last resort, without an ugly scrollbar in the header */
 .gp-scroll-x { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
 .gp-scroll-x::-webkit-scrollbar { display: none; }
@@ -278,3 +301,11 @@
 .gp-tab-label { display: none; }
 @media (min-width: 768px) { .gp-tab-active .gp-tab-label { display: inline; } }
 @media (min-width: 1440px) { .gp-tab-label { display: inline; } }
+/* From 1440px every tab names itself; until 1680px that only fits with the
+   "Interview Prep" wordmark hidden (the target icon stays) and tighter tabs. */
+.gp-brand-label { display: none; }
+@media (min-width: 1024px) { .gp-brand-label { display: inline; } }
+@media (min-width: 1440px) and (max-width: 1679px) {
+  .gp-brand-label { display: none; }
+  .gp-tab { padding: 0 10px; gap: 5px; }
+}

@@ -9,9 +9,10 @@
 // Ids are stable: the plan task is `ws-<id>` and each saved answer
 // is `<id>/<question number>`. Add new topics at the end and never
 // reorder questions inside a topic, so old answers stay attached.
+// The model answers (lib/google/answers) follow the same order.
 // ======================================================
 
-import type { StackGroup, StackTopic } from './types';
+import type { GoogleState, StackGroup, StackTopic } from './types';
 
 export const STACK_GROUPS: { id: StackGroup; title: string }[] = [
   { id: 'story', title: 'Your story' },
@@ -520,8 +521,19 @@ export const STACK_BY_ID: Record<string, StackTopic> = Object.fromEntries(STACK_
 /** Where one answer is saved in GoogleState.stack. */
 export const answerKey = (topicId: string, n: number) => `${topicId}/${n}`;
 
-/** How many of a topic's questions have a written answer. */
+/** How many of a topic's questions have the user's own written answer. */
 export function stackProgress(topic: StackTopic, answers: Record<string, string>): { answered: number; total: number; done: boolean } {
   const answered = topic.questions.filter((_, i) => (answers[answerKey(topic.id, i + 1)] ?? '').trim()).length;
   return { answered, total: topic.questions.length, done: answered === topic.questions.length };
+}
+
+/** The plan task for a topic (see addStackSessions in plan.ts). */
+export const stackTaskId = (topicId: string) => `ws-${topicId}`;
+
+/**
+ * A topic is done once it is marked learned — its plan task ticked, from Today
+ * or from the topic page — or every question has the user's own answer.
+ */
+export function stackTopicDone(topic: StackTopic, state: Pick<GoogleState, 'stack' | 'planDone'>): boolean {
+  return !!state.planDone[stackTaskId(topic.id)] || stackProgress(topic, state.stack).done;
 }

@@ -12,7 +12,8 @@ import { sectionById } from './problems';
 import { DESIGN_PROMPT_BY_ID } from './system-design';
 import { STORY_SEEDS } from './behavioural';
 import { COMPREHENSION_BY_ID, exerciseLines } from './comprehension';
-import { STACK_BY_ID, stackProgress } from './stack';
+import { STACK_BY_ID, stackProgress, stackTopicDone } from './stack';
+import { CONCEPT_DAYS, conceptFromLinkId, conceptLinkId } from './concepts';
 import { PLAN_WEEKS } from './plan';
 
 export function resolveTaskItems(task: PlanTask, state: GoogleState): TaskItem[] {
@@ -30,6 +31,9 @@ export function resolveTaskItems(task: PlanTask, state: GoogleState): TaskItem[]
     }
     case 'design': {
       if (task.link?.id === 'estimate') return [{ label: 'Estimation drill — five scenarios, all four numbers within ±25%', sub: 'Design tab → Estimate', link: { tab: 'design', id: 'estimate' } }];
+      // A concept day: one pill per note it covers
+      const first = conceptFromLinkId(task.link?.id);
+      if (first) return (CONCEPT_DAYS[first.day - 1] ?? []).map(c => ({ label: c.title, sub: c.definition, link: { tab: 'design', id: conceptLinkId(c.id) } }));
       const dp = task.link?.id ? DESIGN_PROMPT_BY_ID[task.link.id] : undefined;
       if (!dp) return [];
       const practised = (state.designs[dp.id] && state.designs[dp.id] !== '[]') || (state.designDocs[dp.id] ?? '').trim();
@@ -42,14 +46,16 @@ export function resolveTaskItems(task: PlanTask, state: GoogleState): TaskItem[]
       const group = STORY_SEEDS.slice(idx, idx + (task.count ?? 4)); // one story per task in the weekly rhythm
       return group.map(s => {
         const st = state.stories[s.id];
-        return { label: s.title, sub: s.drawFrom, link: { tab: 'behavioural', id: s.id }, done: !!(st && st.situation && st.action && st.result) };
+        const learned = !!state.planDone[`st-${STORY_SEEDS.indexOf(s) + 1}`];
+        return { label: s.title, sub: `model story to read · ${s.drawFrom}`, link: { tab: 'behavioural', id: s.id }, done: learned || !!(st && st.situation && st.action && st.result) };
       });
     }
     case 'stack': {
       const topic = task.link?.id ? STACK_BY_ID[task.link.id] : undefined;
       if (!topic) return [];
       const p = stackProgress(topic, state.stack);
-      return [{ label: topic.title, sub: `${p.answered}/${p.total} answered · ${topic.draw}`, link: { tab: 'stack', id: topic.id }, done: p.done }];
+      const sub = p.answered ? `${p.answered}/${p.total} in your own words` : `${p.total} model answers to read`;
+      return [{ label: topic.title, sub: `${sub} · ${topic.draw}`, link: { tab: 'stack', id: topic.id }, done: stackTopicDone(topic, state) }];
     }
     case 'comprehension': {
       const ex = task.link?.id ? COMPREHENSION_BY_ID[task.link.id] : undefined;

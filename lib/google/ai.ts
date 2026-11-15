@@ -9,7 +9,7 @@
 import { buildForgeSystemPrompt } from '@/lib/forge-ai';
 import { GOOGLE_PROBLEMS, GOOGLE_SECTION_OF } from './problems';
 import { DESIGN_PROMPT_BY_ID, DESIGN_PHASES } from './system-design';
-import type { StarStory, GoogleSection, StackTopic } from './types';
+import type { StarStory, GoogleSection, StackTopic, AnswerLines } from './types';
 import { RESUME_CONTEXT, answerKey } from './stack';
 import type { ComprehensionExercise } from './comprehension';
 
@@ -204,11 +204,16 @@ ${GRADE_FORMAT}`;
 
 /** Debrief text without the machine-readable block. */
 /** Work & Stack — a deep dive into the candidate's own work and the stack behind it, one question at a time. */
-export function buildStackInterviewerPrompt(topic: StackTopic, answers: Record<string, string>): string {
+export function buildStackInterviewerPrompt(topic: StackTopic, answers: Record<string, string>, model?: AnswerLines[]): string {
   const notes = topic.questions
     .map((q, i) => ({ q, a: (answers[answerKey(topic.id, i + 1)] ?? '').trim() }))
     .filter(x => x.a)
     .map(x => `- ${x.q}\n  Their notes: ${x.a}`)
+    .join('\n');
+  // The model answers they studied — so the interviewer can tell recall from recital, and spot what they left out.
+  const studied = (model ?? [])
+    .map((lines, i) => (topic.questions[i] && lines.length ? `- ${topic.questions[i]}\n  ${lines.filter(l => l.trim() && l.trim() !== '```').join(' ')}` : ''))
+    .filter(Boolean)
     .join('\n');
   return `You are a senior engineer at the candidate's target company running a TECHNICAL EXPERIENCE round — a deep dive into the candidate's own work and the stack behind it — in PRACTICE mode.
 
@@ -229,7 +234,7 @@ HOW TO RUN IT
 - When they claim something, ask how they know it or how they would check it. If they say something the resume does not support, ask about it — do not assume it.
 - Keep your turns short (a few sentences). Neutral, warm, professional. Markdown OK. Never name the company in anything you say — call it "the company".
 - When they ask for feedback or a score: give a 1.0–4.0 score for the last answer, one sentence on why, and the single change that would raise it most. Hire level is 3.0: specific, correct, with a trade-off and a number where one exists.
-${notes ? `\nTHEIR WRITTEN NOTES FOR THIS TOPIC (for your reference — check whether they say it well, do not read them out):\n${notes}` : ''}`;
+${notes ? `\nTHEIR WRITTEN NOTES FOR THIS TOPIC (for your reference — check whether they say it well, do not read them out):\n${notes}` : ''}${studied ? `\n\nTHE MODEL ANSWERS THEY STUDIED (never read them out or hint from them; use them to judge what a complete answer covers and to notice an answer recited word for word instead of explained — if so, ask a follow-up that needs real understanding):\n${studied}` : ''}`;
 }
 
 export function stripGradeBlock(text: string): string {
@@ -268,7 +273,7 @@ The one limit: for DSA problems explain the approach and the pattern, never a fu
 
 HOW THE APP WORKS
 - One assistant (this panel) for every tab: Guide here; Coach on the DSA tab (sees the code and the problem's field notes); Interviewer on System Design (sees the whiteboard + design doc), Behavioural, Comprehension, and in every Mock round (graded 1.0–4.0 when the user ends the round).
-- Tabs: Today (the current plan day's tasks), DSA (editor + problems by pattern), System Design (whiteboard + design doc), Behavioural (12 STAR stories), Mocks (timed graded rounds + history), Comprehension (an unfamiliar multi-file codebase with one planted bug: 60 minutes to read it, write a hypothesis, fix it, add a feature and optimise — the assistant there refuses to discuss the code until the hypothesis is submitted, then grades), Plan (every week and day, phase gates, referral map, start date), Notes (the user's own notebook — they copy a question or topic in and write their answer; grouped by plan week).
+- Tabs: Today (the current plan day's tasks), DSA (editor + problems by pattern), System Design (whiteboard + design doc; 14 concept notes — load balancing, caching, CDN, SQL vs NoSQL, sharding, consistent hashing, replication, CAP, queues, back-pressure, rate limiting, idempotency, indexing, monitoring — that the four concept days link to), Behavioural (12 STAR stories, each with a model story built from the user's own work to read and make true, plus their own version), Work & Stack (37 topics × 6 questions on the user's own work and stack, each with a model answer to read, hide and say aloud; "Mark as learned" ticks the plan task), Mocks (timed graded rounds + history), Comprehension (an unfamiliar multi-file codebase with one planted bug: 60 minutes to read it, write a hypothesis, fix it, add a feature and optimise — the assistant there refuses to discuss the code until the hypothesis is submitted, then grades), Plan (every week and day, phase gates, referral map, start date), Notes (the user's own notebook — they copy a question or topic in and write their answer; grouped by subject: system design, DSA, behavioural, work & stack, other).
 - Checkboxes: "mastered" on a DSA problem means it is solved. Tasks made of problems tick themselves when those problems are mastered; other tasks the user ticks by hand once done. When a whole day is done, Today moves on and the ready date comes forward. There is no revision schedule — the user chose not to have one.
 - The load rule: never more than two DSA problems on a day (a template counts as one).
 - The weekly rhythm (the user asked for everything to take turns instead of months of one thing): from W6 every seven days run the same shape — 1 DSA two problems · 2 DSA one problem + a STAR story · 3 a system-design day · 4 DSA two · 5 DSA one + a short extra (estimation drill, frontend or accessibility drill, design review) · 6 DSA two (often the timed set) · 7 a round (mock interview or code comprehension). DSA keeps its order (each pattern: theory first, easy → hard, a timed set, the two toughest); design runs four concept days → six classic designs → three frontend designs → eight stretch prompts; one STAR story a week. Things wait until the user is ready: mock loops after the last pattern, applications after DSA + the classic designs + the 12 stories. When a side has nothing due, that day is a DSA day. Referral asks, applications and gate checks ride along on the day they come due. W1–W5 ran DSA only, before the rhythm existed.

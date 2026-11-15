@@ -46,7 +46,8 @@
 import type { PlanDay, PlanPhase, PlanTask, PlanWeek, PlanSpecial, GoogleState, TaskItem, TaskKind, GoogleProblem, GoogleSection } from './types';
 import { GOOGLE_SECTIONS, GOOGLE_PROBLEMS } from './problems';
 import { STORY_SEEDS } from './behavioural';
-import { STACK_TOPICS } from './stack';
+import { STACK_TOPICS, stackTaskId } from './stack';
+import { CONCEPT_DAYS, conceptLinkId } from './concepts';
 
 export const EMPTY_START = '2026-09-20';
 const DAY_MS = 86_400_000;
@@ -100,16 +101,16 @@ export const PLAN_PHASES: PlanPhase[] = [
     gate: ['A cold system-design prompt driven confidently for 45 minutes', 'Twelve STAR stories delivered in two minutes each without notes', 'Applications submitted and at least three referrals in flight'],
     gateHelp: [
       'Mocks tab → design mock (random prompt you have not practised). You drive all six phases, pin numbers, draw it, and the interviewer grades hire-level (≥ 3.0).',
-      'Behavioural tab: all 12 stories written, then rehearsed aloud with the 2:00 timer, without reading them. Record yourself once and listen back.',
+      'Behavioural tab: all 12 stories learned — the model story made true to you, or your own version — then told aloud with the 2:00 timer, without reading them. Record yourself once and listen back.',
       'Outside the app: applications to Software Engineer II reqs are in (not before the day the plan sends them), and at least three referral asks have turned into actual referrals.',
     ],
   },
   {
     id: 'P4', title: 'Interview mode', weeks: [23, 26],
-    gate: ['Four consecutive mock rounds at a hire-equivalent standard, judged by someone who is not you', 'Every Work & Stack topic answered, and your pitch and two Paywize deep dives said aloud without notes'],
+    gate: ['Four consecutive mock rounds at a hire-equivalent standard, judged by someone who is not you', 'Every Work & Stack topic learned, and your pitch and two Paywize deep dives said aloud without notes'],
     gateHelp: [
       'The Mocks tab tracks your hire-level streak (score ≥ 3.0, four in a row). The AI interviewer counts, but a real person — a friend who interviews, or a paid mock — is the honest version. Mixed round types are fine.',
-      'Work & Stack tab: every topic shows all its answers written. Then, without the page open: "Tell me about yourself" in 90 seconds, and two Paywize topics (say the rate limiter and the workers) end to end — the interviewer\'s follow-ups included. Use the tab\'s Interview me to check.',
+      'Work & Stack tab: every topic marked learned. Then, with the answers hidden: "Tell me about yourself" in 90 seconds, and two Paywize topics (say the rate limiter and the workers) end to end — the interviewer\'s follow-ups included. Use the tab\'s Interview me to check.',
     ],
   },
 ];
@@ -210,7 +211,8 @@ const STRETCH: [string, string, string?][] = [
 
 const SIDE: SideTask[] = [
   // System design — strictly in this order
-  ...CONCEPTS.map((c, i): SideTask => ({ id: `sd-concept-${i + 1}`, stream: 'design', kind: 'design', text: `System design concepts (${i + 1} of 4): ${c} — write one page of notes on each.`, link: { tab: 'design' } })),
+  // Each concept day opens its first note (lib/google/concepts.ts); the task's items list the day's notes.
+  ...CONCEPTS.map((c, i): SideTask => ({ id: `sd-concept-${i + 1}`, stream: 'design', kind: 'design', text: `System design concepts (${i + 1} of 4): ${c} — read the note on each, then explain each one aloud in two minutes without looking.`, link: { tab: 'design', id: conceptLinkId(CONCEPT_DAYS[i][0].id) } })),
   ...CLASSICS.map(([id, t], i): SideTask => ({ id: `sd-classic-${i + 1}`, stream: 'design', kind: 'design', text: `Design: ${t} — full 45-minute run + written design doc.`, link: { tab: 'design', id } })),
   ...FRONTEND.map(([id, t], i): SideTask => ({ id: `sd-fe-${i + 1}`, stream: 'design', kind: 'design', text: `Frontend design: ${t} — full run + doc.`, link: { tab: 'design', id } })),
   ...STRETCH.map(([id, t, note], i): SideTask => ({ id: `sd-stretch-${i + 1}`, stream: 'design', kind: 'design', text: `Design: ${t} — full 45-minute run + doc.${note ? ` ${note}` : ''}`, link: { tab: 'design', id } })),
@@ -226,7 +228,7 @@ const SIDE: SideTask[] = [
   { id: 'ex-reread', stream: 'extra', kind: 'design', text: 'Reread every design doc you wrote (30 min) — the six classics, the frontend three and the stretch prompts. No new runs.', link: { tab: 'design' }, need: p => done(p, `sd-stretch-${STRETCH.length}`), taper: true },
 
   // Behavioural — strictly in this order: one STAR story at a time
-  ...STORY_SEEDS.map((s, i): SideTask => ({ id: `st-${i + 1}`, stream: 'story', kind: 'behavioural', count: 1, text: `STAR story ${i + 1} of ${STORY_SEEDS.length} — ${s.title}: write it in STAR, then say it aloud in two minutes.`, link: { tab: 'behavioural', id: s.id } })),
+  ...STORY_SEEDS.map((s, i): SideTask => ({ id: `st-${i + 1}`, stream: 'story', kind: 'behavioural', count: 1, text: `STAR story ${i + 1} of ${STORY_SEEDS.length} — ${s.title}: read the model story, make every detail true to you, then tell it aloud in two minutes.`, link: { tab: 'behavioural', id: s.id } })),
   { id: 'bh-rehearse', stream: 'story', kind: 'behavioural', text: `Rehearse all ${STORY_SEEDS.length} stories to two minutes each, timed. Record yourself. Listen back.`, link: { tab: 'behavioural' } },
   { id: 'bh-fix', stream: 'story', kind: 'behavioural', text: 'Fix the two weakest stories from the behavioural mock.', link: { tab: 'behavioural' }, need: p => done(p, 'rd-bmock') },
   { id: 'bh-refine', stream: 'story', kind: 'behavioural', text: 'Refine the behavioural stories from the loop feedback.', link: { tab: 'behavioural' }, need: p => done(p, 'rd-loop3b') },
@@ -526,9 +528,9 @@ function addStackSessions(days: PlanDay[]): void {
   if (first < 0) return;
   const free = (d: PlanDay) => d.week !== 26 && d.tasks.some(t => t.kind !== 'rest') && !d.tasks.some(t => t.kind === 'stack');
   const queue = STACK_TOPICS.map((t, i) => ({
-    id: `ws-${t.id}`,
+    id: stackTaskId(t.id),
     kind: 'stack' as const,
-    text: `Work & Stack ${i + 1} of ${STACK_TOPICS.length} — ${t.title}: answer the ${t.questions.length} questions in your own words (notes, not essays), then say each one aloud in under two minutes.`,
+    text: `Work & Stack ${i + 1} of ${STACK_TOPICS.length} — ${t.title}: read the ${t.questions.length} model answers, then hide them and say each one aloud in your own words, under two minutes each.`,
     link: { tab: 'stack' as const, id: t.id },
   }));
   const place = (d: PlanDay) => { const t = queue.shift()!; d.tasks.push({ ...t, day: d.day, week: d.week }); };

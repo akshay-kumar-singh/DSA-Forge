@@ -3,19 +3,23 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { motion, AnimatePresence } from 'motion/react';
-import { GripVertical, GripHorizontal, Network, Play, Pause, RotateCcw, FileText, Eye, Flag, X, Server, Layout, Menu, Check, Lightbulb, HelpCircle, CircleDot, Calculator } from 'lucide-react';
+import { GripVertical, GripHorizontal, Network, Play, Pause, RotateCcw, FileText, Eye, Flag, X, Server, Layout, Menu, Check, Lightbulb, HelpCircle, CircleDot, Calculator, BookOpen } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import Whiteboard from './Whiteboard';
 import EstimationDrill from './EstimationDrill';
+import ConceptReader from './ConceptReader';
 import type { QuickAction } from '../shared/GoogleChatPanel';
 import type { AssistantHandle } from '../shared/useAssistant';
 import { useTimer, fmtClock } from '../shared/useTimer';
+import { usePlanToggle } from '../plan/usePlanToggle';
 import type { GoogleStore } from '../useGoogleStore';
 import type { AIProvider } from '@/lib/types';
-import { DESIGN_PROMPTS, DESIGN_PROMPT_BY_ID, DESIGN_PHASES, DESIGN_CONCEPTS, phaseAt } from '@/lib/google/system-design';
+import { DESIGN_PROMPTS, DESIGN_PROMPT_BY_ID, DESIGN_PHASES, phaseAt } from '@/lib/google/system-design';
+import { CONCEPT_BY_ID, CONCEPT_DAYS, conceptFromLinkId } from '@/lib/google/concepts';
 import { buildDesignInterviewerPrompt, parseGrade, stripGradeBlock } from '@/lib/google/ai';
 import { diagramToText } from '@/lib/google/diagram-text';
+import { planFor } from '@/lib/google/plan';
 import { trackGoogle } from '@/lib/google/track';
 import type { GoogleState } from '@/lib/google/types';
 
@@ -85,7 +89,13 @@ export default function DesignPage({ theme, store, orientation, ai, focus, mock 
   const [showDoc, setShowDoc] = useState(false);
   const [showBrief, setShowBrief] = useState(!isMock);
   const [showEstimate, setShowEstimate] = useState(false);
-  const [openTrack, setOpenTrack] = useState<Record<string, boolean>>({ backend: true, frontend: true });
+  const [openTrack, setOpenTrack] = useState<Record<string, boolean>>({ concepts: true, backend: true, frontend: true });
+  // A concept note open over the board (from the sidebar, or a concept day on Today)
+  const [conceptId, setConceptId] = useState<string | null>(() => (!mock ? conceptFromLinkId(focus?.id)?.id ?? null : null));
+  const concept = conceptId ? CONCEPT_BY_ID[conceptId] : undefined;
+  const plan = useMemo(() => planFor(store.state.planStart), [store.state.planStart]);
+  const togglePlan = usePlanToggle(store, plan);
+  const conceptDayDone = useCallback((day: number) => !!store.state.planDone[`sd-concept-${day}`], [store.state]);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const timer = useTimer();
   const phase = phaseAt(timer.minutes);
@@ -130,8 +140,10 @@ export default function DesignPage({ theme, store, orientation, ai, focus, mock 
   const [prevFocusN, setPrevFocusN] = useState(focus?.n ?? 0);
   if (!isMock && focus && focus.n !== prevFocusN) {
     setPrevFocusN(focus.n);
-    if (focus.id === 'estimate') setShowEstimate(true);
-    else if (focus.id && focus.id !== promptId && DESIGN_PROMPT_BY_ID[focus.id]) { setPromptId(focus.id); setShowDoc(false); }
+    const linked = conceptFromLinkId(focus.id);
+    if (linked) setConceptId(linked.id);
+    else if (focus.id === 'estimate') setShowEstimate(true);
+    else if (focus.id && focus.id !== promptId && DESIGN_PROMPT_BY_ID[focus.id]) { setPromptId(focus.id); setShowDoc(false); setConceptId(null); }
   }
 
   // The first stroke or sentence on a prompt is the "practised" event for the tracker.
@@ -177,6 +189,26 @@ export default function DesignPage({ theme, store, orientation, ai, focus, mock 
                   <button onClick={() => setShowLeft(false)} className="gp-btn gp-btn-ghost gp-btn-sm gp-btn-icon gp-t3" title="Close"><X size={14} /></button>
                 </div>
                 <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-1">
+                  <div>
+                    <button onClick={() => setOpenTrack(o => ({ ...o, concepts: !o.concepts }))} className="gp-side-group">
+                      <BookOpen size={12} className="gp-blue" />
+                      <span className="flex-1 text-left">Concepts — read these first</span>
+                      <span className="gp-t3 font-normal">{CONCEPT_DAYS.filter((_, i) => conceptDayDone(i + 1)).length}/4</span>
+                    </button>
+                    {openTrack.concepts && CONCEPT_DAYS.map((day, i) => (
+                      <div key={i} className="mb-1">
+                        <div className="flex items-center gap-1.5 px-3 pt-1.5 pb-0.5 text-[10.5px] font-semibold uppercase tracking-wider gp-t3">
+                          Day {i + 1}{conceptDayDone(i + 1) && <Check size={11} className="gp-green" />}
+                        </div>
+                        {day.map(c => (
+                          <button key={c.id} onClick={() => setConceptId(c.id)} className={clsx('gp-side-item', c.id === conceptId && 'gp-side-item-active')}>
+                            <span className={clsx('w-4 h-4 rounded-full flex items-center justify-center shrink-0', conceptDayDone(c.day) ? 'gp-chip-green' : 'gp-inset')}>{conceptDayDone(c.day) && <Check size={10} />}</span>
+                            <span className="flex-1 min-w-0 truncate">{c.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                   {(['backend', 'frontend'] as const).map(track => (
                     <div key={track}>
                       <button onClick={() => setOpenTrack(o => ({ ...o, [track]: !o[track] }))} className="gp-side-group">
@@ -185,7 +217,7 @@ export default function DesignPage({ theme, store, orientation, ai, focus, mock 
                         {openTrack[track] ? <CircleDot size={11} /> : <CircleDot size={11} className="opacity-40" />}
                       </button>
                       {openTrack[track] && DESIGN_PROMPTS.filter(d => d.track === track).map(d => (
-                        <button key={d.id} onClick={() => selectPrompt(d.id)} className={clsx('gp-side-item', d.id === promptId && 'gp-side-item-active')}>
+                        <button key={d.id} onClick={() => { selectPrompt(d.id); setConceptId(null); }} className={clsx('gp-side-item', d.id === promptId && !conceptId && 'gp-side-item-active')}>
                           <span className={clsx('w-4 h-4 rounded-full flex items-center justify-center shrink-0', done.has(d.id) ? 'gp-chip-green' : 'gp-inset')}>{done.has(d.id) && <Check size={10} />}</span>
                           <span className="flex-1 min-w-0 truncate">{d.title.replace('Frontend: ', '')}</span>
                           <span className={clsx('gp-chip gp-chip-xs', d.tier === 'core' ? 'gp-chip-yellow' : '')}>{d.tier}</span>
@@ -193,10 +225,6 @@ export default function DesignPage({ theme, store, orientation, ai, focus, mock 
                       ))}
                     </div>
                   ))}
-                  <div className="pt-3 px-1">
-                    <div className="gp-label mb-1.5">Own these cold</div>
-                    <div className="flex flex-wrap gap-1">{DESIGN_CONCEPTS.map(c => <span key={c} className="gp-chip gp-chip-xs">{c}</span>)}</div>
-                  </div>
                 </div>
               </div>
             </Panel>
@@ -206,6 +234,9 @@ export default function DesignPage({ theme, store, orientation, ai, focus, mock 
 
         <Panel id="d-board" minSize="35%" className="min-w-0 min-h-0 overflow-hidden">
           <div className="h-full flex flex-col relative">
+            {concept && !isMock && (
+              <ConceptReader concept={concept} onOpen={setConceptId} onClose={() => setConceptId(null)} dayDone={conceptDayDone} onToggleDay={d => togglePlan(`sd-concept-${d}`)} />
+            )}
             <header className="h-14 border-b gp-border gp-panel flex items-center gap-2 px-3 shrink-0">
               {!showLeft && !isMock && <button onClick={() => setShowLeft(true)} className="gp-btn gp-btn-sm gp-btn-icon" title="Prompts"><Menu size={15} /></button>}
               <div className="min-w-0 flex-1">

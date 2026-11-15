@@ -98,6 +98,38 @@ export interface StackTopic {
   covers: string[];
 }
 
+// ── Model answers ───────────────────────────────────
+/**
+ * A written answer, one string per line: "- " starts a bullet ("  - " a sub-bullet),
+ * "1. " a numbered step, "```" opens or closes a code block, "" breaks a paragraph;
+ * **bold** and `code` work inline (see components/google/shared/RichText).
+ */
+export type AnswerLines = string[];
+
+/** A model STAR story, built on real work from the resume and the repos. `check` says what to make true before saying it. */
+export interface ModelStory { situation: AnswerLines; task: AnswerLines; action: AnswerLines; result: AnswerLines; check: string }
+
+/** A system-design concept note, laid out the way the user writes notes. */
+export interface ConceptNote {
+  id: string;
+  title: string;
+  /** The plan's concept day (1–4) that covers it */
+  day: number;
+  definition: string;
+  purpose: string[];
+  how: string[];
+  techniques: [name: string, what: string][];
+  pros: string[];
+  cons: string[];
+  examples: [name: string, what: string][];
+  /** Where it shows up in the user's own work */
+  yourWork: string[];
+  /** The 20-second version, to say aloud */
+  say: string;
+  /** What interviewers ask next, with short answers */
+  followUps: [q: string, a: string][];
+}
+
 // ── Plan ────────────────────────────────────────────
 export type PhaseId = 'P0' | 'P1' | 'P2' | 'P3' | 'P4';
 
@@ -224,8 +256,11 @@ export interface ComprehensionRun {
 }
 
 // ── Notebook ────────────────────────────────────────
+/** What a note is about. Older notes have none — the Notes tab works it out from the title. */
+export type NoteSubject = 'design' | 'dsa' | 'behavioural' | 'stack' | 'other';
+
 /** A free-form note the user writes (a question + their answer, theory, anything). */
-export interface NotebookNote { id: string; title: string; body: string; week: number; created: string; updated: string }
+export interface NotebookNote { id: string; title: string; body: string; week: number; created: string; updated: string; subject?: NoteSubject }
 
 // ── Persisted state (one document, JSON payload) ────
 export interface GoogleState {

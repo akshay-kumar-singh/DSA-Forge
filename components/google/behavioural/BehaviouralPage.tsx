@@ -2,16 +2,20 @@
 
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
-import { GripVertical, GripHorizontal, Users, Play, Pause, RotateCcw, Flag, X, Menu, MessageCircleQuestion, Check, ChevronDown, ChevronRight } from 'lucide-react';
+import { GripVertical, GripHorizontal, Users, Play, Pause, RotateCcw, Flag, X, Menu, MessageCircleQuestion, Check, ChevronDown, ChevronRight, Eye, EyeOff, PenLine, Info } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { QuickAction } from '../shared/GoogleChatPanel';
 import type { AssistantHandle } from '../shared/useAssistant';
 import { useTimer, fmtClock } from '../shared/useTimer';
+import RichText from '../shared/RichText';
+import { usePlanToggle } from '../plan/usePlanToggle';
 import type { GoogleStore } from '../useGoogleStore';
 import type { AIProvider } from '@/lib/types';
-import type { StarStory } from '@/lib/google/types';
+import type { StarStory, GoogleState } from '@/lib/google/types';
 import { STORY_SEEDS, GL_QUESTIONS, GL_ATTRIBUTES, STAR_RULES } from '@/lib/google/behavioural';
+import { MODEL_STORIES, answerText, spokenSeconds } from '@/lib/google/answers';
 import { buildBehaviouralInterviewerPrompt, parseGrade, stripGradeBlock } from '@/lib/google/ai';
+import { planFor } from '@/lib/google/plan';
 import { trackGoogle } from '@/lib/google/track';
 
 export interface BehaviouralMockHandlers {
@@ -40,6 +44,24 @@ const FIELDS: { k: keyof StarStory; hint: string; ph: string; rows: number }[] =
   { k: 'action', hint: 'The bulk of the story. What YOU did, step by step — "I", not "we".', ph: 'I pulled the PSP reports, wrote a diff script, found that…', rows: 7 },
   { k: 'result', hint: 'What changed, by how much, and what you learned. A number if you have one.', ph: 'Mismatches dropped from ~40/day to zero; I added an idempotency key and…', rows: 3 },
 ];
+const PARTS = ['situation', 'task', 'action', 'result'] as const;
+
+const complete = (x?: StarStory) => !!(x && x.situation.trim() && x.action.trim() && x.result.trim());
+/** The plan task for a story (`st-1` … `st-12`, see lib/google/plan.ts). */
+const storyTask = (id: string) => `st-${STORY_SEEDS.findIndex(x => x.id === id) + 1}`;
+/** Done = the user's own STAR is complete, or the story is marked learned (its plan task ticked). */
+const storyDone = (st: Pick<GoogleState, 'stories' | 'planDone'>, id: string) => complete(st.stories[id]) || !!st.planDone[storyTask(id)];
+/** What the interviewer sees as the prepared bank: the user's own story where complete, else the model story they studied. */
+function storyBank(stories: Record<string, StarStory>): Record<string, StarStory> {
+  const out: Record<string, StarStory> = {};
+  for (const x of STORY_SEEDS) {
+    const mine = stories[x.id];
+    const m = MODEL_STORIES[x.id];
+    if (complete(mine)) out[x.id] = mine;
+    else if (m) out[x.id] = { situation: answerText(m.situation), task: answerText(m.task), action: answerText(m.action), result: answerText(m.result) };
+  }
+  return out;
+}
 
 export default function BehaviouralPage({ store, orientation, ai, focus, mock }: Props) {
   const s = store.state;
@@ -47,19 +69,30 @@ export default function BehaviouralPage({ store, orientation, ai, focus, mock }:
   const [storyId, setStoryId] = useState(STORY_SEEDS[0].id);
   const [showLeft, setShowLeft] = useState(!isMock);
   const [showQs, setShowQs] = useState(false);
+  const [hideStory, setHideStory] = useState(false);
+  const [writeOwn, setWriteOwn] = useState(false);
   const seed = STORY_SEEDS.find(x => x.id === storyId)!;
   const story = s.stories[storyId] ?? EMPTY;
-  const complete = (x?: StarStory) => !!(x && x.situation.trim() && x.action.trim() && x.result.trim());
+  const modelStory = MODEL_STORIES[storyId];
   const setField = (k: keyof StarStory, v: string) => {
-    const before = complete(s.stories[storyId]);
+    const before = storyDone(store.state, storyId);
     store.update(st => { st.stories[storyId] = { ...(st.stories[storyId] ?? EMPTY), [k]: v }; });
-    if (!before && complete(s.stories[storyId])) trackGoogle('story', TITLES[storyId] ?? storyId); // first time the story is complete
+    if (!before && storyDone(store.state, storyId)) trackGoogle('story', TITLES[storyId] ?? storyId); // first time the story is done
+  };
+  const plan = useMemo(() => planFor(s.planStart), [s.planStart]);
+  const togglePlan = usePlanToggle(store, plan);
+  /** Marking a story learned is the same tick as its task on Today. */
+  const toggleLearned = () => {
+    const before = storyDone(store.state, storyId);
+    togglePlan(storyTask(storyId));
+    if (!before && storyDone(store.state, storyId)) trackGoogle('story', TITLES[storyId] ?? storyId);
   };
   const rehearsal = useTimer();
   const mockTimer = useTimer();
 
   const questions = useMemo(() => mock?.questions ?? [seed.answers[0]], [mock, seed]);
-  const buildSystem = useCallback(() => buildBehaviouralInterviewerPrompt(questions, s.stories, TITLES, isMock ? 'mock' : 'practice'), [questions, s.stories, isMock]);
+  // `s` is the store's live object, so the bank is read fresh each time a prompt is built.
+  const buildSystem = useCallback(() => buildBehaviouralInterviewerPrompt(questions, storyBank(s.stories), TITLES, isMock ? 'mock' : 'practice'), [questions, s, isMock]);
 
   const actions: QuickAction[] = useMemo(() => isMock
     ? [{ label: 'Ready', msg: "I'm ready — ask the first question." }, { label: 'Next question', msg: "I've finished that answer. Next question, please." }]
@@ -87,13 +120,14 @@ export default function BehaviouralPage({ store, orientation, ai, focus, mock }:
   const selectStory = useCallback((id: string) => {
     if (!STORY_SEEDS.some(x => x.id === id)) return;
     setStoryId(id);
+    setWriteOwn(false);
     rehearsal.reset();
   }, [rehearsal]);
 
   const [prevFocusN, setPrevFocusN] = useState(focus?.n ?? 0);
   if (!isMock && focus && focus.n !== prevFocusN) {
     setPrevFocusN(focus.n);
-    if (focus.id && focus.id !== storyId && STORY_SEEDS.some(x => x.id === focus.id)) setStoryId(focus.id);
+    if (focus.id && focus.id !== storyId && STORY_SEEDS.some(x => x.id === focus.id)) { setStoryId(focus.id); setWriteOwn(false); }
   }
 
   const [grading, setGrading] = useState(false);
@@ -107,7 +141,11 @@ export default function BehaviouralPage({ store, orientation, ai, focus, mock }:
     mock.onEnd({ score: g?.score ?? null, verdict: g?.verdict ?? 'Ungraded', feedback: stripGradeBlock(full), minutes: Math.round(mockTimer.seconds / 60), strengths: g?.strengths, improvements: g?.improvements });
   }, [mock, ai, mockTimer]);
 
-  const doneCount = STORY_SEEDS.filter(x => complete(s.stories[x.id])).length;
+  const doneCount = STORY_SEEDS.filter(x => storyDone(s, x.id)).length;
+  const learned = !!s.planDone[storyTask(storyId)];
+  const hasOwn = PARTS.some(k => story[k].trim());
+  const showOwn = hasOwn || writeOwn;
+  const modelSeconds = modelStory ? spokenSeconds([...modelStory.situation, ...modelStory.task, ...modelStory.action, ...modelStory.result]) : 0;
   const words = [story.situation, story.task, story.action, story.result].join(' ').trim().split(/\s+/).filter(Boolean).length;
   const spoken = Math.round(words / 130 * 60);
   const isH = orientation === 'horizontal';
@@ -122,14 +160,14 @@ export default function BehaviouralPage({ store, orientation, ai, focus, mock }:
             <Panel id="b-side" defaultSize="24%" minSize="220px" maxSize="36%" className="min-w-0 min-h-0 overflow-hidden">
               <div className="h-full flex flex-col gp-side border-r">
                 <div className="gp-side-head shrink-0">
-                  <div className="flex items-center gap-2"><span className="w-8 h-8 rounded-lg flex items-center justify-center gp-purple" style={{ background: 'var(--gp-purple-wash)' }}><Users size={16} /></span><div><div className="text-[14px] font-bold gp-t1">Story bank</div><div className="text-[11px] gp-t3">{doneCount}/{STORY_SEEDS.length} written · 2 min each</div></div></div>
+                  <div className="flex items-center gap-2"><span className="w-8 h-8 rounded-lg flex items-center justify-center gp-purple" style={{ background: 'var(--gp-purple-wash)' }}><Users size={16} /></span><div><div className="text-[14px] font-bold gp-t1">Story bank</div><div className="text-[11px] gp-t3">{doneCount}/{STORY_SEEDS.length} learned · 2 min each</div></div></div>
                   <button onClick={() => setShowLeft(false)} className="gp-btn gp-btn-ghost gp-btn-sm gp-btn-icon gp-t3"><X size={14} /></button>
                 </div>
                 <div className="mx-3 mt-3 gp-track h-1.5"><div className="gp-bar" style={{ width: `${(doneCount / STORY_SEEDS.length) * 100}%` }} /></div>
                 <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-0.5">
                   {STORY_SEEDS.map((x, i) => (
                     <button key={x.id} onClick={() => selectStory(x.id)} className={clsx('gp-side-item', x.id === storyId && 'gp-side-item-active')}>
-                      <span className={clsx('w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold', complete(s.stories[x.id]) ? 'gp-chip-green' : 'gp-inset gp-t3')}>{complete(s.stories[x.id]) ? <Check size={11} /> : i + 1}</span>
+                      <span className={clsx('w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold', storyDone(s, x.id) ? 'gp-chip-green' : 'gp-inset gp-t3')}>{storyDone(s, x.id) ? <Check size={11} /> : i + 1}</span>
                       <span className="flex-1 min-w-0 truncate">{x.title}</span>
                     </button>
                   ))}
@@ -165,10 +203,16 @@ export default function BehaviouralPage({ store, orientation, ai, focus, mock }:
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] gp-t3 hidden md:inline">rehearse ≤ 2:00</span>
+                  <span className="text-[11px] gp-t3 hidden lg:inline">rehearse ≤ 2:00</span>
                   <span className={clsx('gp-num text-lg', rehearsal.seconds > 120 ? 'gp-red' : rehearsal.seconds > 100 ? 'gp-yellow' : 'gp-t1')}>{fmtClock(rehearsal.seconds)}</span>
                   {rehearsal.running ? <button onClick={rehearsal.pause} className="gp-btn gp-btn-sm gp-btn-icon"><Pause size={14} /></button> : <button onClick={rehearsal.start} className="gp-btn gp-btn-primary gp-btn-sm gp-btn-icon" title="Time a spoken rehearsal"><Play size={14} /></button>}
                   <button onClick={rehearsal.reset} className="gp-btn gp-btn-sm gp-btn-icon"><RotateCcw size={14} /></button>
+                  {modelStory && (
+                    <button onClick={() => setHideStory(h => !h)} className={clsx('gp-btn gp-btn-sm', hideStory && 'gp-btn-active')} aria-pressed={hideStory}
+                      title={hideStory ? 'Show the model story again' : 'Hide the model story and tell it from memory'}>
+                      {hideStory ? <EyeOff size={13} /> : <Eye size={13} />}<span className="hidden md:inline">{hideStory ? 'Story hidden' : 'Hide story'}</span>
+                    </button>
+                  )}
                 </div>
               )}
             </header>
@@ -189,19 +233,62 @@ export default function BehaviouralPage({ store, orientation, ai, focus, mock }:
                     <div><div className="gp-label mb-1">Draw from</div><p className="text-[14px] gp-t1 font-medium">{seed.drawFrom}</p></div>
                     <div><div className="gp-label mb-1">Answers</div>{seed.answers.map(q => <p key={q} className="text-[13px] gp-t2">“{q}”</p>)}</div>
                   </div>
-                  {FIELDS.map(f => (
-                    <div key={f.k} className="gp-card p-4 space-y-2">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-[12px] font-bold uppercase tracking-wider gp-blue">{f.k}</span>
-                        <span className="text-[11.5px] gp-t3 text-right">{f.hint}</span>
+
+                  {modelStory && (
+                    <div className="gp-card p-5 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="gp-label">Model story</span>
+                        <span className="text-[11px] gp-t3">~{Math.round(modelSeconds / 10) * 10}s to tell</span>
                       </div>
-                      <textarea value={story[f.k]} onChange={e => setField(f.k, e.target.value)} rows={f.rows} placeholder={f.ph} className="gp-input gp-textarea w-full text-[13.5px]" />
+                      {hideStory ? (
+                        <button onClick={() => setHideStory(false)} className="w-full gp-model text-left flex items-center gap-2 text-[13px] gp-t3 hover:gp-t1 transition-colors">
+                          <Eye size={14} />Tell it aloud from memory with the timer — then show it and compare
+                        </button>
+                      ) : (
+                        <div className="space-y-3">
+                          {PARTS.map(k => (
+                            <div key={k} className="grid grid-cols-[84px_1fr] gap-3">
+                              <span className="text-[11px] font-bold uppercase tracking-wider gp-blue pt-[3px]">{k}</span>
+                              <RichText lines={modelStory[k]} className="min-w-0" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="gp-callout gp-callout-warn flex gap-2 text-[13px]"><Info size={15} className="gp-yellow shrink-0 mt-0.5" /><span><b className="gp-t1">Make it true before you tell it:</b> {modelStory.check}</span></div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="text-[12px] gp-t3">{learned ? 'Learned — ticked on your plan too.' : 'Read it, make the details true, tell it in two minutes — then mark it learned.'}</span>
+                        {learned
+                          ? <button onClick={toggleLearned} className="gp-btn gp-btn-sm gp-btn-active" title="Click to untick"><Check size={13} />Learned<span className="gp-t3 font-normal">· undo</span></button>
+                          : <button onClick={toggleLearned} className="gp-btn gp-btn-primary gp-btn-sm" title="Ticks this story’s task on your plan"><Check size={13} />Mark as learned</button>}
+                      </div>
                     </div>
-                  ))}
-                  <div className="flex items-center justify-between text-[12px] gp-t3 px-1">
-                    <span>{words} words · ~{spoken}s spoken{spoken > 120 ? <span className="gp-red"> — over two minutes, cut it</span> : ''}</span>
-                    <span className="flex items-center gap-1">{complete(story) ? <><Check size={12} className="gp-green" />Complete</> : 'Situation, Action and Result needed'}</span>
-                  </div>
+                  )}
+
+                  {showOwn ? (
+                    <>
+                      <div className="flex items-baseline justify-between gap-3 px-1 pt-1">
+                        <span className="gp-h2">Your version</span>
+                        <span className="text-[12px] gp-t3">Your own words and details — the interviewer uses this one once it’s complete.</span>
+                      </div>
+                      {FIELDS.map(f => (
+                        <div key={f.k} className="gp-card p-4 space-y-2">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="text-[12px] font-bold uppercase tracking-wider gp-blue">{f.k}</span>
+                            <span className="text-[11.5px] gp-t3 text-right">{f.hint}</span>
+                          </div>
+                          <textarea value={story[f.k]} onChange={e => setField(f.k, e.target.value)} rows={f.rows} placeholder={f.ph} className="gp-input gp-textarea w-full text-[13.5px]" />
+                        </div>
+                      ))}
+                      <div className="flex items-center justify-between text-[12px] gp-t3 px-1">
+                        <span>{words} words · ~{spoken}s spoken{spoken > 120 ? <span className="gp-red"> — over two minutes, cut it</span> : ''}</span>
+                        <span className="flex items-center gap-1">{complete(story) ? <><Check size={12} className="gp-green" />Complete</> : 'Situation, Action and Result needed'}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <button onClick={() => setWriteOwn(true)} className="gp-btn gp-btn-ghost gp-btn-sm gp-t3">
+                      <PenLine size={13} />Write your own version <span className="font-normal">(optional — your real details, in your words)</span>
+                    </button>
+                  )}
                   <Rules />
                 </div>
               )}

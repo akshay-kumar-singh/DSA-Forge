@@ -29,7 +29,7 @@ import NotesPage from '@/components/google/notes/NotesPage';
 import GoogleChatPanel, { type QuickAction } from '@/components/google/shared/GoogleChatPanel';
 import { useAssistant, type AssistantConfig } from '@/components/google/shared/useAssistant';
 import { buildGuidePrompt } from '@/lib/google/ai';
-import { STACK_TOPICS, stackProgress } from '@/lib/google/stack';
+import { STACK_TOPICS, stackTopicDone } from '@/lib/google/stack';
 import { Sparkles } from 'lucide-react';
 import ForgeSettings from '@/components/forge/settings/ForgeSettings';
 
@@ -180,7 +180,7 @@ export default function InterviewPrepPage() {
       return `${i + 1}. [${t.kind}] ${t.text}${s.planDone[t.id] ? ' — DONE' : ''}${items ? `\n   items: ${items}` : ''}`;
     }).join('\n');
     const gate = ph.gate.map((g, i) => `- ${g}${s.planDone[`gate-${ph.id}-${i}`] ? ' ✓' : ''}\n  how: ${ph.gateHelp[i]}`).join('\n');
-    const progress = `DSA mastered: ${s.mastered.length}. Mocks done: ${s.mocks.length}. STAR stories written: ${Object.values(s.stories).filter(x => x && x.situation && x.action && x.result).length}/12. Work & Stack topics answered: ${STACK_TOPICS.filter(t => stackProgress(t, s.stack).done).length}/${STACK_TOPICS.length}. Notebook entries: ${s.notebook.length}.`;
+    const progress = `DSA mastered: ${s.mastered.length}. Mocks done: ${s.mocks.length}. STAR stories written in their own words: ${Object.values(s.stories).filter(x => x && x.situation && x.action && x.result).length}/12. Work & Stack topics learned: ${STACK_TOPICS.filter(t => stackTopicDone(t, s)).length}/${STACK_TOPICS.length}. Notebook entries: ${s.notebook.length}.`;
     return `Open tab: ${tabRef.current}. Plan day ${day.day + 1} of ${st.totalDays} (${st.started ? (st.delta === 0 ? 'on schedule' : `${st.delta > 0 ? '+' : ''}${st.delta} days`) : `starts in ${-st.calendarDay} days`}, ${st.daysLeft} days left). Week ${day.week} — ${week.theme} · Phase ${ph.id} ${ph.title}. ${week.detail}\n${progress}\n\nTODAY'S TASKS\n${tasks}\n\nGATE FOR THIS PHASE\n${gate}`;
   }, [store]);
   const guide = useMemo<AssistantConfig>(() => ({

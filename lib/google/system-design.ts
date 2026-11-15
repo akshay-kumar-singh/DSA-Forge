@@ -16,11 +16,7 @@ export const DESIGN_PHASES: DesignPhase[] = [
   { id: 'wrap',  label: 'Bottlenecks',      startMin: 42, endMin: 45, goal: 'What breaks first at 10× scale, and what you would do differently.' },
 ];
 
-export const DESIGN_CONCEPTS = [
-  'Load balancing', 'Caching strategies & eviction', 'CDN', 'SQL vs NoSQL — and why', 'Sharding & partitioning',
-  'Replication & read replicas', 'CAP & consistency models', 'Message queues', 'Rate limiting', 'Idempotency',
-  'Consistent hashing', 'Database indexing', 'Back-pressure', 'Monitoring & SLOs',
-];
+// The concepts to own cold (load balancing, caching, CDN …) live in ./concepts.ts, one full note each.
 
 export const DESIGN_PROMPTS: DesignPrompt[] = [
   // ── Backend — the six classics ───────────────────

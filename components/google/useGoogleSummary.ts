@@ -6,7 +6,7 @@ import { planFor, computePlanStatus, autoTickPlan } from '@/lib/google/plan';
 import { GOOGLE_TOTAL } from '@/lib/google/problems';
 import { DESIGN_PROMPTS } from '@/lib/google/system-design';
 import { STORY_SEEDS } from '@/lib/google/behavioural';
-import { STACK_TOPICS, stackProgress } from '@/lib/google/stack';
+import { STACK_TOPICS, stackTopicDone } from '@/lib/google/stack';
 import type { GoogleState } from '@/lib/google/types';
 
 export interface GoogleSummary {
@@ -43,9 +43,10 @@ function summarise(state: GoogleState): GoogleSummary {
     mastered: state.mastered.length, totalProblems: GOOGLE_TOTAL,
     designs: DESIGN_PROMPTS.filter(d => (state.designs[d.id] && state.designs[d.id] !== '[]') || (state.designDocs[d.id] ?? '').trim()).length,
     totalDesigns: DESIGN_PROMPTS.length,
-    stories: STORY_SEEDS.filter(s => { const x = state.stories[s.id]; return x && x.situation && x.action && x.result; }).length,
+    // Written in full, or marked learned (the story's plan task ticked)
+    stories: STORY_SEEDS.filter((s, i) => { const x = state.stories[s.id]; return (x && x.situation && x.action && x.result) || state.planDone[`st-${i + 1}`]; }).length,
     totalStories: STORY_SEEDS.length,
-    stack: STACK_TOPICS.filter(t => stackProgress(t, state.stack).done).length,
+    stack: STACK_TOPICS.filter(t => stackTopicDone(t, state)).length,
     totalStack: STACK_TOPICS.length,
     mocks: state.mocks.length,
     avg: graded.length ? graded.reduce((n, m) => n + (m.score ?? 0), 0) / graded.length : null,

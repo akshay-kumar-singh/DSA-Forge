@@ -49,7 +49,7 @@ export default function GoogleShell({ theme, onToggleTheme, tab, onTab, status, 
         </Link>
         <div className="flex items-center gap-2 pl-2 border-l gp-border shrink-0">
           <Target size={16} className="gp-blue shrink-0" aria-hidden />
-          <span className="gp-display text-[15px] font-bold gp-t1 whitespace-nowrap hidden lg:inline">Interview Prep</span>
+          <span className="gp-display text-[15px] font-bold gp-t1 whitespace-nowrap gp-brand-label" title="Interview Prep">Interview Prep</span>
         </div>
 
         {/* Only the tab you are on spells itself out — nine labels never fit, and
