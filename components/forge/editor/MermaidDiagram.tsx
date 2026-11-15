@@ -23,34 +23,35 @@ export default function MermaidDiagram({ chart, theme }: MermaidDiagramProps) {
         mermaid.initialize({
           startOnLoad: false,
           theme: isLight ? 'default' : 'dark',
+          // Paper and ink with gold lines (light); DeskCharm's night with gold-light lines (dark).
           themeVariables: isLight ? {
-            primaryColor: '#f1f5f9',
-            primaryTextColor: '#0f172a',
-            primaryBorderColor: '#2563eb',
-            lineColor: '#2563eb',
-            secondaryColor: '#e2e8f0',
-            tertiaryColor: '#f1f5f9',
+            primaryColor: '#faf6ec',
+            primaryTextColor: '#15120c',
+            primaryBorderColor: '#b79042',
+            lineColor: '#8a6a12',
+            secondaryColor: '#f4efe3',
+            tertiaryColor: '#faf6ec',
             background: 'transparent',
             mainBkg: '#ffffff',
-            nodeBorder: '#2563eb',
-            clusterBkg: '#f8fafc',
-            titleColor: '#0f172a',
+            nodeBorder: '#b79042',
+            clusterBkg: '#fbf8f1',
+            titleColor: '#15120c',
             edgeLabelBackground: '#ffffff',
-            textColor: '#0f172a',
+            textColor: '#15120c',
           } : {
-            primaryColor: '#1e293b',
-            primaryTextColor: '#e2e8f0',
-            primaryBorderColor: '#3b82f6',
-            lineColor: '#3b82f6',
-            secondaryColor: '#0f172a',
-            tertiaryColor: '#1e293b',
+            primaryColor: '#241f16',
+            primaryTextColor: '#f6f1e6',
+            primaryBorderColor: '#e2c264',
+            lineColor: '#e2c264',
+            secondaryColor: '#1c1811',
+            tertiaryColor: '#241f16',
             background: 'transparent',
-            mainBkg: '#1e293b',
-            nodeBorder: '#3b82f6',
-            clusterBkg: '#0f172a',
-            titleColor: '#e2e8f0',
-            edgeLabelBackground: '#1e293b',
-            textColor: '#e2e8f0',
+            mainBkg: '#241f16',
+            nodeBorder: '#c9a54f',
+            clusterBkg: '#1c1811',
+            titleColor: '#f6f1e6',
+            edgeLabelBackground: '#241f16',
+            textColor: '#f6f1e6',
           },
           fontFamily: 'Inter, ui-sans-serif',
           fontSize: 14,
@@ -76,7 +77,7 @@ export default function MermaidDiagram({ chart, theme }: MermaidDiagramProps) {
 
   if (error) {
     return (
-      <div className="my-2 p-3 rounded border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-mono">
+      <div className="my-2 p-3 rounded border border-bad/30 bg-bad/10 text-bad text-xs font-mono">
         ⚠ {error}
       </div>
     );

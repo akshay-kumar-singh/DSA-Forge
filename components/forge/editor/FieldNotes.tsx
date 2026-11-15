@@ -25,7 +25,7 @@ export default function FieldNotes({ show, problem, noteValue, onNoteChange, onC
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle shrink-0">
             <div className="flex items-center gap-2">
-              <StickyNote size={16} className="text-blue-400" />
+              <StickyNote size={16} className="text-accent" />
               <div>
                 <div className="text-sm font-black uppercase tracking-widest text-text-primary">
                   Field Notes
@@ -49,7 +49,7 @@ export default function FieldNotes({ show, problem, noteValue, onNoteChange, onC
               value={noteValue}
               onChange={(e) => onNoteChange(e.target.value)}
               placeholder="Write your approach, logic, complexity analysis, key observations..."
-              className="flex-1 w-full bg-bg-base border border-border-subtle rounded p-3 text-sm font-mono text-text-primary placeholder:text-text-muted resize-none outline-none focus:border-blue-500/40 transition-colors leading-relaxed"
+              className="flex-1 w-full bg-bg-base border border-border-subtle rounded p-3 text-sm font-mono text-text-primary placeholder:text-text-muted resize-none outline-none focus:border-accent/40 transition-colors leading-relaxed"
             />
             <p className="text-[9px] text-text-muted uppercase tracking-wider shrink-0">
               FORGE AI reads these notes automatically — no need to paste them into chat

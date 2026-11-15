@@ -6,6 +6,7 @@ import { planFor, computePlanStatus, autoTickPlan } from '@/lib/google/plan';
 import { GOOGLE_TOTAL } from '@/lib/google/problems';
 import { DESIGN_PROMPTS } from '@/lib/google/system-design';
 import { STORY_SEEDS } from '@/lib/google/behavioural';
+import { STACK_TOPICS, stackProgress } from '@/lib/google/stack';
 import type { GoogleState } from '@/lib/google/types';
 
 export interface GoogleSummary {
@@ -21,6 +22,8 @@ export interface GoogleSummary {
   totalDesigns: number;
   stories: number;
   totalStories: number;
+  stack: number;
+  totalStack: number;
   mocks: number;
   avg: number | null;
   readyBy: Date;
@@ -42,6 +45,8 @@ function summarise(state: GoogleState): GoogleSummary {
     totalDesigns: DESIGN_PROMPTS.length,
     stories: STORY_SEEDS.filter(s => { const x = state.stories[s.id]; return x && x.situation && x.action && x.result; }).length,
     totalStories: STORY_SEEDS.length,
+    stack: STACK_TOPICS.filter(t => stackProgress(t, state.stack).done).length,
+    totalStack: STACK_TOPICS.length,
     mocks: state.mocks.length,
     avg: graded.length ? graded.reduce((n, m) => n + (m.score ?? 0), 0) / graded.length : null,
     readyBy: st.projectedReady,

@@ -1,5 +1,3 @@
-import { PROBLEM_INFO } from './problems';
-
 export function buildForgeSystemPrompt(
   selectedProblem: string,
   language: string,
@@ -8,13 +6,6 @@ export function buildForgeSystemPrompt(
 ): string {
   const isTraining = selectedProblem.startsWith('Training:');
   const isSandbox = selectedProblem === 'Training: Custom Sandbox';
-  const info = PROBLEM_INFO[selectedProblem];
-
-  const problemMeta = [
-    info?.difficulty ? `Difficulty: ${info.difficulty.toUpperCase()}` : '',
-    info?.example ? `Reference example: ${info.example}` : '',
-  ].filter(Boolean).join('\n');
-
   const codeSection = currentCode?.trim()
     ? `\nUSER'S CURRENT CODE (${language}):\n\`\`\`${language}\n${currentCode}\n\`\`\``
     : `\nUSER'S CURRENT CODE: (editor is empty — they haven't started coding yet)`;
@@ -77,7 +68,6 @@ RESPONSE STYLE
 CURRENT CONTEXT (auto-attached, already visible to you)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Mission: "${selectedProblem}"
-${problemMeta}
 Language: ${language}${codeSection}${notesSection}
 
 ${modeSection}`;

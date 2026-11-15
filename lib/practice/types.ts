@@ -1,6 +1,6 @@
 // ======================================================
 // PRACTICE LAB — your own problems and your own designs.
-// Completely separate from NeetCode Forge and Interview Prep:
+// Completely separate from Interview Prep:
 // its own collection (`practicelabs`), its own localStorage
 // mirror, nothing shared but the theme and AI settings.
 // ======================================================

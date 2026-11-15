@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/mongoose';
 import GooglePrep from '@/lib/models/GooglePrep';
 
-// Same static user as /api/progress until auth exists.
+// One static user until auth exists.
 const USER_ID = '00000000-0000-0000-0000-000000000000';
 
 function safeParse(payload: string): unknown {
@@ -11,7 +11,7 @@ function safeParse(payload: string): unknown {
 
 /**
  * "Nothing worth keeping": no mastered problems, no notes, no notebook, no
- * designs, no stories, no mocks, no contacts — and no ticked plan task beyond
+ * designs, no stories, no Work & Stack answers, no mocks, no contacts — and no ticked plan task beyond
  * the buffer/rest days the app ticks by itself for dates that have passed.
  */
 function isEmptyState(data: unknown): boolean {
@@ -30,6 +30,7 @@ function isEmptyState(data: unknown): boolean {
     keys(d.theory) === 0 &&
     keys(d.sketches) === 0 &&
     keys(d.comprehension) === 0 &&
+    keys(d.stack) === 0 &&
     len(d.mocks) === 0 &&
     len(d.drills) === 0 &&
     len(d.contacts) === 0 &&

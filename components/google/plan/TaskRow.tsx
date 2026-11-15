@@ -13,6 +13,7 @@ export const KIND: Record<PlanTask['kind'], { label: string; chip: string }> = {
   admin: { label: 'Admin', chip: '' },
   design: { label: 'Design', chip: 'gp-chip-green' },
   behavioural: { label: 'Behavioural', chip: 'gp-chip-purple' },
+  stack: { label: 'Work & Stack', chip: 'gp-chip-teal' },
   mock: { label: 'Mock', chip: 'gp-chip-red' },
   comprehension: { label: 'Comprehension', chip: 'gp-chip-red' },
   outreach: { label: 'Referrals', chip: 'gp-chip-yellow' },

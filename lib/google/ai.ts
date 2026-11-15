@@ -1,14 +1,16 @@
 // ======================================================
 // INTERVIEW PREP — AI personas
 //  • Coach (DSA): the Forge coach + Google-specific context
-//  • Interviewer (coding mock / design / behavioural): asks,
-//    probes, never teaches mid-round, grades 1.0–4.0 at the end.
+//  • Interviewer (coding mock / design / behavioural / Work &
+//    Stack): asks, probes, never teaches mid-round, grades
+//    1.0–4.0 when asked.
 // ======================================================
 
 import { buildForgeSystemPrompt } from '@/lib/forge-ai';
 import { GOOGLE_PROBLEMS, GOOGLE_SECTION_OF } from './problems';
 import { DESIGN_PROMPT_BY_ID, DESIGN_PHASES } from './system-design';
-import type { StarStory, GoogleSection } from './types';
+import type { StarStory, GoogleSection, StackTopic } from './types';
+import { RESUME_CONTEXT, answerKey } from './stack';
 import type { ComprehensionExercise } from './comprehension';
 
 /** Pattern-notes tutor — the Coach hat while a section's theory is open (no code in sight). */
@@ -57,7 +59,7 @@ export function buildGoogleCoachPrompt(problem: string, language: string, code: 
   return `${base}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-INTERVIEW PREP CONTEXT (this problem is from the Interview Prep track, not NeetCode)
+INTERVIEW PREP CONTEXT (this problem is from the Interview Prep track)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${meta}
 
@@ -201,6 +203,35 @@ ${GRADE_FORMAT}`;
 }
 
 /** Debrief text without the machine-readable block. */
+/** Work & Stack — a deep dive into the candidate's own work and the stack behind it, one question at a time. */
+export function buildStackInterviewerPrompt(topic: StackTopic, answers: Record<string, string>): string {
+  const notes = topic.questions
+    .map((q, i) => ({ q, a: (answers[answerKey(topic.id, i + 1)] ?? '').trim() }))
+    .filter(x => x.a)
+    .map(x => `- ${x.q}\n  Their notes: ${x.a}`)
+    .join('\n');
+  return `You are a senior engineer at the candidate's target company running a TECHNICAL EXPERIENCE round — a deep dive into the candidate's own work and the stack behind it — in PRACTICE mode.
+
+THE CANDIDATE (from their resume — use it to probe, never invent beyond it):
+${RESUME_CONTEXT}
+
+TODAY'S TOPIC: ${topic.title}
+Draw from: ${topic.draw}
+
+ASK THESE QUESTIONS, ONE AT A TIME, IN ORDER:
+${topic.questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}
+
+A STRONG ANSWER HAS: ${topic.covers.join('; ')}.
+
+HOW TO RUN IT
+- Ask one question and wait. After each answer, ask one or two follow-ups the way a real interviewer digs into a resume: "Why that and not X?", "What broke, and how did you find out?", "What was the number, and how did you measure it?", "How does that work under the hood?", "What changes at ten times the traffic?", "What would you do differently now?"
+- When an answer is generic (a definition anyone could recite), say so in one line and ask for the concrete detail from THEIR work.
+- When they claim something, ask how they know it or how they would check it. If they say something the resume does not support, ask about it — do not assume it.
+- Keep your turns short (a few sentences). Neutral, warm, professional. Markdown OK. Never name the company in anything you say — call it "the company".
+- When they ask for feedback or a score: give a 1.0–4.0 score for the last answer, one sentence on why, and the single change that would raise it most. Hire level is 3.0: specific, correct, with a trade-off and a number where one exists.
+${notes ? `\nTHEIR WRITTEN NOTES FOR THIS TOPIC (for your reference — check whether they say it well, do not read them out):\n${notes}` : ''}`;
+}
+
 export function stripGradeBlock(text: string): string {
   return text.replace(/```json\s*[\s\S]*?```/i, '').replace(/\n{3,}/g, '\n\n').trim();
 }

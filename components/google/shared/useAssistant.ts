@@ -9,7 +9,7 @@ import type { GoogleTab } from '@/lib/google/types';
 /**
  * ONE assistant for the whole Prep track. It lives in the shell, and each tab
  * tells it which hat to wear: Guide (Today / Plan / Notes), Coach (DSA — sees
- * the code), Interviewer (design, behavioural, and every mock round).
+ * the code), Interviewer (design, behavioural, Work & Stack, and every mock round).
  * Conversations are kept per scope, so switching tabs or problems brings the
  * right thread back instead of wiping it.
  */
@@ -37,7 +37,7 @@ export interface AssistantHandle {
   toggle: () => void;
 }
 
-const ALL_TABS: GoogleTab[] = ['today', 'dsa', 'design', 'behavioural', 'mocks', 'comprehension', 'plan', 'notes'];
+const ALL_TABS: GoogleTab[] = ['today', 'dsa', 'design', 'behavioural', 'stack', 'mocks', 'comprehension', 'plan', 'notes'];
 
 export function useAssistant(provider: AIProvider, model: string, activeTab: GoogleTab, guide: AssistantConfig) {
   const [configs, setConfigs] = useState<Partial<Record<GoogleTab, AssistantConfig>>>({});

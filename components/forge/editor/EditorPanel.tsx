@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useCallback } from 'react';
 import Editor from '@monaco-editor/react';
+import { defineForgeThemes, forgeTheme } from '@/lib/monaco-theme';
 import EditorToolbar from './EditorToolbar';
 import ForgeOutput from './ForgeOutput';
 import FieldNotes from './FieldNotes';
@@ -168,7 +169,8 @@ const EditorPanel = React.memo(function EditorPanel({
           height="100%"
           language={language}
           value={code}
-          theme={theme === 'dark' ? 'vs-dark' : 'light'}
+          theme={forgeTheme(theme)}
+          beforeMount={defineForgeThemes}
           onChange={stableOnChange}
           onMount={handleEditorMount}
           options={editorOptions}

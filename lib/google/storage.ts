@@ -35,6 +35,7 @@ export function normalise(raw: unknown): GoogleState {
     comprehension: r.comprehension ?? {},
     theory: r.theory ?? {},
     sketches: r.sketches ?? {},
+    stack: r.stack && typeof r.stack === 'object' ? r.stack : {},
   };
 }
 

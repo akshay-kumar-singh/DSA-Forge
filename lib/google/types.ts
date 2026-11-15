@@ -1,12 +1,10 @@
 // ======================================================
-// GOOGLE PREP — shared types
-// Lives entirely under lib/google; nothing here is imported
-// by the existing NeetCode Forge code.
+// GOOGLE PREP — shared types (the Interview Prep track)
 // ======================================================
 
 import type { Language } from '@/lib/types';
 
-export type GoogleTab = 'today' | 'dsa' | 'design' | 'behavioural' | 'mocks' | 'comprehension' | 'plan' | 'notes';
+export type GoogleTab = 'today' | 'dsa' | 'design' | 'behavioural' | 'stack' | 'mocks' | 'comprehension' | 'plan' | 'notes';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -21,7 +19,7 @@ export interface GoogleProblem {
   name: string;
   difficulty: Difficulty;
   params: string[];
-  /** "nums = [2,7], target = 9 -> [0,1]" — same grammar as NeetCode Forge, drives auto-tests */
+  /** "nums = [2,7], target = 9 -> [0,1]" — drives the auto-test line */
   example?: string;
   /** leetcode.com/problems/<slug>; derived from the name unless overridden */
   slug?: string | null;
@@ -84,6 +82,22 @@ export interface StarStory {
   result: string;
 }
 
+// ── Work & Stack ────────────────────────────────────
+export type StackGroup = 'story' | 'paywize' | 'projects' | 'frontend' | 'backend' | 'infra' | 'payments' | 'ai' | 'craft';
+
+/** One Work & Stack session: questions about your own work and the stack behind it. */
+export interface StackTopic {
+  /** Stable — the plan task id (`ws-<id>`) and the saved answers (`<id>/<n>`) use it */
+  id: string;
+  title: string;
+  group: StackGroup;
+  /** Where the answers come from: the resume line or project to draw on */
+  draw: string;
+  questions: string[];
+  /** What a strong answer has */
+  covers: string[];
+}
+
 // ── Plan ────────────────────────────────────────────
 export type PhaseId = 'P0' | 'P1' | 'P2' | 'P3' | 'P4';
 
@@ -131,7 +145,7 @@ export interface DeepLink {
   theory?: boolean;      // dsa tab: open the section's pattern notes instead of a problem
 }
 
-export type TaskKind = 'theory' | 'solve' | 'timed' | 'drill' | 'template' | 'admin' | 'design' | 'behavioural' | 'mock' | 'comprehension' | 'outreach' | 'apply' | 'special' | 'rest';
+export type TaskKind = 'theory' | 'solve' | 'timed' | 'drill' | 'template' | 'admin' | 'design' | 'behavioural' | 'stack' | 'mock' | 'comprehension' | 'outreach' | 'apply' | 'special' | 'rest';
 
 export interface PlanTask {
   id: string;
@@ -236,6 +250,7 @@ export interface GoogleState {
   comprehension: Record<string, ComprehensionRun>; // exercise id → the attempt
   theory: Record<string, string>;          // section id → pattern notes as the user rewrote them (absent = the built-in notes)
   sketches: Record<string, string>;        // section id → excalidraw scene drawn under the pattern notes
+  stack: Record<string, string>;           // `${topic id}/${question number}` → your answer notes (Work & Stack tab)
 }
 
 export const EMPTY_GOOGLE_STATE: GoogleState = {
@@ -259,4 +274,5 @@ export const EMPTY_GOOGLE_STATE: GoogleState = {
   comprehension: {},
   theory: {},
   sketches: {},
+  stack: {},
 };

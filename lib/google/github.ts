@@ -1,15 +1,15 @@
 // ======================================================
 // GOOGLE PREP — GitHub tracker helpers (server only)
-// Same Git Data API flow as app/api/track/route.ts (the NeetCode
-// tracker), kept separate so that route stays untouched. Writes
-// go to a prep/ folder in the same tracker repo.
+// GitHub's Git Data API: one commit per event, with the log and
+// the stats in the same commit. Writes go to the prep/ folder
+// of the tracker repo.
 // ======================================================
 
 const API = 'https://api.github.com';
 
 export interface TrackerCreds { token: string; owner: string; repo: string }
 
-/** Reads the three env vars the NeetCode tracker already uses; null when any is missing. */
+/** Reads the tracker's three env vars (GITHUB_PAT, GITHUB_USERNAME, GITHUB_TRACKER_REPO); null when any is missing. */
 export function trackerCreds(): TrackerCreds | null {
   const token = process.env.GITHUB_PAT;
   const owner = process.env.GITHUB_USERNAME;

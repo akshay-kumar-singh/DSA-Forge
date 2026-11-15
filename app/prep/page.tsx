@@ -1,16 +1,15 @@
 'use client';
 
 // ======================================================
-// /prep — Interview Prep. A separate route so the NeetCode
-// Forge at / is untouched. Shares theme + AI settings via
-// the same localStorage keys; progress lives in its own
-// document (/api/google) and never touches /api/progress.
+// /prep — Interview Prep. Shares theme + AI settings with the
+// Practice Lab via the same localStorage keys; progress lives
+// in its own document (/api/google).
 // ======================================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Toaster } from 'sonner';
-import { AI_PROVIDERS } from '@/lib/problems';
+import { AI_PROVIDERS } from '@/lib/ai-providers';
 import type { AIProvider } from '@/lib/types';
 import type { GoogleTab, DeepLink, PlanTask, TaskItem } from '@/lib/google/types';
 import './prep.css';
@@ -23,16 +22,18 @@ import PlanPage from '@/components/google/plan/PlanPage';
 import GoogleDSA from '@/components/google/dsa/GoogleDSA';
 import DesignPage from '@/components/google/design/DesignPage';
 import BehaviouralPage from '@/components/google/behavioural/BehaviouralPage';
+import StackPage from '@/components/google/stack/StackPage';
 import MocksPage from '@/components/google/mocks/MocksPage';
 import ComprehensionPage from '@/components/google/comprehension/ComprehensionPage';
 import NotesPage from '@/components/google/notes/NotesPage';
 import GoogleChatPanel, { type QuickAction } from '@/components/google/shared/GoogleChatPanel';
 import { useAssistant, type AssistantConfig } from '@/components/google/shared/useAssistant';
 import { buildGuidePrompt } from '@/lib/google/ai';
+import { STACK_TOPICS, stackProgress } from '@/lib/google/stack';
 import { Sparkles } from 'lucide-react';
 import ForgeSettings from '@/components/forge/settings/ForgeSettings';
 
-const TABS: GoogleTab[] = ['today', 'dsa', 'design', 'behavioural', 'mocks', 'comprehension', 'plan', 'notes'];
+const TABS: GoogleTab[] = ['today', 'dsa', 'design', 'behavioural', 'stack', 'mocks', 'comprehension', 'plan', 'notes'];
 
 const GUIDE_ACTIONS: QuickAction[] = [
   { label: 'Explain today', msg: "Explain each of today's tasks: what it means, exactly what I do, and where in the app." },
@@ -45,7 +46,7 @@ export interface Focus extends Partial<DeepLink> { n: number }
 export default function InterviewPrepPage() {
   const store = useGoogleStore();
 
-  // ── Theme (same key as the Forge, so both tracks match) ──
+  // ── Theme (same key as the home page and the Practice Lab, so they all match) ──
   // Only the toggle writes to storage: an effect that wrote on mount would race
   // StrictMode's double-run in dev and flip a saved 'light' back to 'dark'.
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -62,7 +63,7 @@ export default function InterviewPrepPage() {
     });
   }, []);
 
-  // ── AI + editor settings (shared keys with the Forge) ──
+  // ── AI + editor settings (shared keys with the Practice Lab) ──
   const [showSettings, setShowSettings] = useState(false);
   const [provider, setProvider] = useState<AIProvider>(AI_PROVIDERS[0]);
   const [model, setModel] = useState(AI_PROVIDERS[0].models[0]);
@@ -147,13 +148,13 @@ export default function InterviewPrepPage() {
   // Warm the heavier tabs in the background once the first paint is done, so the
   // first click on DSA / Plan / Mocks is instant. Design (Excalidraw) stays lazy.
   useEffect(() => {
-    const order: GoogleTab[] = ['dsa', 'plan', 'mocks', 'behavioural', 'notes', 'comprehension'];
+    const order: GoogleTab[] = ['dsa', 'plan', 'mocks', 'behavioural', 'stack', 'notes', 'comprehension'];
     const timers: ReturnType<typeof setTimeout>[] = [];
     order.forEach((t, i) => timers.push(setTimeout(() => setVisited(v => (v.has(t) ? v : new Set(v).add(t))), 1200 + i * 700)));
     return () => timers.forEach(clearTimeout);
   }, []);
 
-  // ── Responsive orientation (same breakpoint as the Forge) ──
+  // ── Responsive orientation ──
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
   useEffect(() => {
     const u = () => setOrientation(window.innerWidth < 1024 ? 'vertical' : 'horizontal');
@@ -179,14 +180,14 @@ export default function InterviewPrepPage() {
       return `${i + 1}. [${t.kind}] ${t.text}${s.planDone[t.id] ? ' — DONE' : ''}${items ? `\n   items: ${items}` : ''}`;
     }).join('\n');
     const gate = ph.gate.map((g, i) => `- ${g}${s.planDone[`gate-${ph.id}-${i}`] ? ' ✓' : ''}\n  how: ${ph.gateHelp[i]}`).join('\n');
-    const progress = `DSA mastered: ${s.mastered.length}. Mocks done: ${s.mocks.length}. STAR stories written: ${Object.values(s.stories).filter(x => x && x.situation && x.action && x.result).length}/12. Notebook entries: ${s.notebook.length}.`;
+    const progress = `DSA mastered: ${s.mastered.length}. Mocks done: ${s.mocks.length}. STAR stories written: ${Object.values(s.stories).filter(x => x && x.situation && x.action && x.result).length}/12. Work & Stack topics answered: ${STACK_TOPICS.filter(t => stackProgress(t, s.stack).done).length}/${STACK_TOPICS.length}. Notebook entries: ${s.notebook.length}.`;
     return `Open tab: ${tabRef.current}. Plan day ${day.day + 1} of ${st.totalDays} (${st.started ? (st.delta === 0 ? 'on schedule' : `${st.delta > 0 ? '+' : ''}${st.delta} days`) : `starts in ${-st.calendarDay} days`}, ${st.daysLeft} days left). Week ${day.week} — ${week.theme} · Phase ${ph.id} ${ph.title}. ${week.detail}\n${progress}\n\nTODAY'S TASKS\n${tasks}\n\nGATE FOR THIS PHASE\n${gate}`;
   }, [store]);
   const guide = useMemo<AssistantConfig>(() => ({
     scope: 'guide',
     title: 'Guide',
     subtitle: 'Ask anything — tasks, the plan, resumes, stories',
-    greeting: "**Guide** — ask me anything: what a task means, what to do next, how a tab works, or paste a resume bullet / STAR draft for review. On DSA I become your coach; on Design, Behavioural and Mocks, your interviewer.",
+    greeting: "**Guide** — ask me anything: what a task means, what to do next, how a tab works, or paste a resume bullet / STAR draft for review. On DSA I become your coach; on Design, Behavioural, Work & Stack and Mocks, your interviewer.",
     buildSystem: () => buildGuidePrompt(buildGuideContext()),
     quickActions: GUIDE_ACTIONS,
     placeholder: 'Ask anything… (Enter to send, Shift+Enter for a new line)',
@@ -252,6 +253,11 @@ export default function InterviewPrepPage() {
         {visited.has('behavioural') && (
           <div hidden={tab !== 'behavioural'} className="h-full min-h-0 gp-pane">
             <BehaviouralPage {...common} ai={ai.handles.behavioural} focus={focusFor('behavioural')} />
+          </div>
+        )}
+        {visited.has('stack') && (
+          <div hidden={tab !== 'stack'} className="h-full min-h-0 gp-pane">
+            <StackPage {...common} ai={ai.handles.stack} focus={focusFor('stack')} />
           </div>
         )}
         {visited.has('mocks') && (

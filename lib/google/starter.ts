@@ -1,9 +1,8 @@
 // ======================================================
 // GOOGLE PREP — starter code & auto-test injection
-// Mirrors lib/problems.ts getStarterCode / lib/code-runner.ts
-// getTestInjection, but driven by GOOGLE_PROBLEMS so the
-// existing NeetCode generator stays untouched. Design problems
-// get a real class skeleton instead of a bare function.
+// Starter code and the auto-test line, driven by GOOGLE_PROBLEMS.
+// Design problems get a real class skeleton instead of a bare
+// function.
 // ======================================================
 
 import type { Language } from '@/lib/types';
@@ -130,9 +129,8 @@ public:
 }
 
 /**
- * Auto-test snippet appended before running — same behaviour as the
- * NeetCode runner: only when the problem has an example and the user
- * hasn't already printed something. Design problems get no injection
+ * Auto-test snippet appended before running: only when the problem has
+ * an example and the user hasn't already printed something. Design problems get no injection
  * (their examples are call sequences, not a single invocation).
  */
 export function getGoogleTestInjection(code: string, lang: Language, problemName: string): string {

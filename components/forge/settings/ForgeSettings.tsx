@@ -2,7 +2,7 @@
 
 import { X, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { AI_PROVIDERS } from '@/lib/problems';
+import { AI_PROVIDERS } from '@/lib/ai-providers';
 import type { AIProvider } from '@/lib/types';
 
 interface ForgeSettingsProps {
@@ -50,7 +50,7 @@ export default function ForgeSettings({
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-border-subtle">
               <div className="flex items-center gap-2">
-                <Settings size={16} className="text-blue-400" />
+                <Settings size={16} className="text-accent" />
                 <h2 className="text-sm font-black uppercase tracking-widest text-text-primary">
                   Forge Settings
                 </h2>
@@ -76,7 +76,7 @@ export default function ForgeSettings({
                       const p = AI_PROVIDERS.find(x => x.id === e.target.value)!;
                       onProviderChange(p);
                     }}
-                    className="h-9 px-3 text-[11px] font-bold uppercase bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-blue-500/40 transition-colors"
+                    className="h-9 px-3 text-[11px] font-bold uppercase bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-accent/40 transition-colors"
                   >
                     {AI_PROVIDERS.map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
@@ -85,7 +85,7 @@ export default function ForgeSettings({
                   <select
                     value={selectedModel}
                     onChange={(e) => onModelChange(e.target.value)}
-                    className="h-9 px-3 text-[11px] bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-blue-500/40 transition-colors truncate"
+                    className="h-9 px-3 text-[11px] bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-accent/40 transition-colors truncate"
                   >
                     {selectedProvider.models.map(m => (
                       <option key={m} value={m}>{m.split('/').pop()}</option>
@@ -103,7 +103,7 @@ export default function ForgeSettings({
                   <select
                     value={editorFontFamily}
                     onChange={(e) => onFontFamilyChange(e.target.value)}
-                    className="h-9 px-3 text-[11px] bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-blue-500/40 transition-colors"
+                    className="h-9 px-3 text-[11px] bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-accent/40 transition-colors"
                   >
                     {FONT_OPTIONS.map(f => (
                       <option key={f.value} value={f.value}>{f.label}</option>
@@ -112,7 +112,7 @@ export default function ForgeSettings({
                   <select
                     value={editorFontSize}
                     onChange={(e) => onFontSizeChange(Number(e.target.value))}
-                    className="h-9 px-3 text-[11px] bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-blue-500/40 transition-colors"
+                    className="h-9 px-3 text-[11px] bg-bg-base border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-accent/40 transition-colors"
                   >
                     {[12, 13, 14, 15, 16, 18, 20].map(s => (
                       <option key={s} value={s}>{s}px</option>
@@ -122,8 +122,8 @@ export default function ForgeSettings({
               </div>
 
               {/* Forge Mode info */}
-              <div className="p-3 rounded bg-blue-500/5 border border-border-subtle space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-wider text-blue-400">
+              <div className="p-3 rounded bg-accent/5 border border-border-subtle space-y-1">
+                <div className="text-[10px] font-black uppercase tracking-wider text-accent">
                   Forge Mode — Always On
                 </div>
                 <p className="text-[10px] text-text-muted leading-relaxed">

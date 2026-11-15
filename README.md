@@ -2,7 +2,7 @@
 
 > **Train like a hero. Think like an engineer. Never quit again.**
 
-**DSA Forge** is a high-performance training facility built for engineers who want to master problem-solving. This isn't just another LeetCode clone—it's a Socratic AI-powered laboratory designed to forge your mind by removing the "copy-paste" escape hatch.
+**DSA Forge** is a personal interview-preparation app: a day-by-day plan to the interview loop, an AI coach that never hands you the solution, and AI interviewers for every round. Two tracks, each with its own saved progress.
 
 **Live:** https://dsa-forge-akshay.vercel.app/
 
@@ -19,37 +19,29 @@ The AI coach (powered by **Mistral** or **Gemini**) follows the **Forge Protocol
 
 ---
 
-## 🚀 Key Features
+## 🚀 The Tracks
 
-### 🎖️ Mission Control (NeetCode 150)
-*   **Full problem roadmap** organized by pattern (Arrays & Hashing → Math & Geometry) with difficulty badges.
-*   **Accordion sections**: each pattern collapses/expands with per-section progress (e.g. `4/9`); the section you're working in opens automatically.
-*   **Auto-scroll**: the sidebar automatically scrolls to your current mission — even after a reload, you pick up exactly where you left off.
-*   **Checkbox Mastery**: mark missions as mastered; progress syncs to the cloud automatically.
-*   **Ranks**: rise from **INITIATE** to **COMMANDER** as you master more missions.
+### 🎯 Track 01 — Interview Prep (`/prep`)
+The 26-week roadmap as a daily plan. **Today** shows the first plan day with work left; finishing early pulls the ready date forward.
 
-### 🧠 Forge Mode (AI Coaching)
-*   **Streaming replies** — answers render token-by-token, no long waits.
-*   **Hint escalation ladder** — from a gentle nudge to a full plain-English blueprint, never code.
-*   **Context-aware** — the AI sees the problem, your current code, and your Field Notes on every message.
-*   **Stuck detection** — idle for 10 minutes and the coach proactively checks in with a hint.
-*   **Mermaid diagrams** — data structures and traversals are drawn, not just described.
+*   **DSA** — problems by pattern (theory first, easy → hard, a timed set, the two toughest), six JavaScript templates, a pattern-trigger drill, and the Socratic coach beside the editor.
+*   **System Design** — concepts, six classic designs, frontend designs and stretch prompts on an Excalidraw whiteboard, with a written design doc and an estimation drill.
+*   **Behavioural** — twelve STAR stories, timed to two minutes, with an AI interviewer that probes them.
+*   **Work & Stack** — 37 sessions of questions about your own work and stack, taken from the resume: the pitch, each Paywize module (channels, Redis rate limiting, workers, BBPS, dispute chat, consoles, reporting), the Payment Gateway and Workzen projects, and the stack behind them (React, Node.js, PostgreSQL, Redis, queues, auth, AWS, payments). Write your answer notes, say them aloud against a two-minute timer, and let the interviewer dig in.
+*   **Mocks** — graded coding, design and behavioural rounds (1.0–4.0, with a debrief).
+*   **Comprehension** — unfamiliar multi-file codebases with one planted bug: hypothesis first, then the fix.
+*   **Plan & Notes** — every week and phase gate, the referral map and applications, and a free-form notebook.
 
-### 📝 Field Notes
-*   Per-problem notes for your approach, complexity analysis, and learnings — write your plan here before you code.
-*   The AI reads your notes automatically and critiques your direction.
-*   Saved to the cloud with your code.
+**The weekly rhythm (from week 6):** day 1 — two problems + a Work & Stack session · day 2 — one problem + a STAR story · day 3 — system design · day 4 — two problems + a Work & Stack session · day 5 — one problem + a short extra · day 6 — two problems · day 7 — a mock or a comprehension round. Work & Stack sessions are added on top of the plan, so the plan's length and last date do not change.
 
-### ⚙️ Professional Code Runner
-*   **Multi-language**: JavaScript runs instantly in-browser; **Python, Java, and C++** execute remotely via the Judge0 API.
-*   **Auto-test injection**: runs your solution against the problem's example input automatically.
-*   **Monaco editor** with per-language starter code, font settings, Ctrl+S save, and Ctrl+Enter run.
+### 🧪 Track 02 — Practice Lab (`/practice`)
+Your own problems and your own system designs — paste any question, draw any system, keep it all for revision, with the same coach and editor.
 
-### 🛠️ Custom Sandbox
-*   Paste any external/interview problem into the **Custom Sandbox** and solve it with full AI coaching.
-
-### 📈 GitHub Activity Tracker (optional)
-*   Saves and mastered events are committed to a tracker repo via the GitHub API — your DSA grind shows up in your contribution graph.
+### ⚙️ Shared by both
+*   **Code runner** — JavaScript runs in the browser; **Python, Java and C++** run on the Judge0 API. Interview Prep appends each problem's example as an auto-test.
+*   **Monaco editor**, Mermaid diagrams, dark and light themes, AI provider and font settings.
+*   **Progress** — every change lands in localStorage within a second and in MongoDB a few seconds later; a blank browser can never overwrite saved progress.
+*   **GitHub activity tracker (optional)** — mastered problems, finished days, stories, Work & Stack topics and mocks become commits in a tracker repo, so the work shows up on your contribution graph.
 
 ---
 
@@ -61,9 +53,10 @@ The AI coach (powered by **Mistral** or **Gemini**) follows the **Forge Protocol
 | **Language** | TypeScript |
 | **Styling** | Tailwind CSS 4 + CSS variables (dark/light themes) |
 | **AI Providers** | Mistral (default, server-side) · Google Gemini (client-side) · Groq/OpenRouter (server-side, optional) |
-| **Persistence** | MongoDB (Mongoose) + localStorage for session prefs |
+| **Persistence** | MongoDB (Mongoose) + a localStorage mirror |
 | **Code Editor** | Monaco Editor |
 | **Code Execution** | In-browser (JS) + Judge0 CE API (Python/Java/C++) |
+| **Whiteboard** | Excalidraw |
 | **Diagrams** | Mermaid |
 | **Notifications** | Sonner |
 | **Animation** | Motion + Three.js landing background |
@@ -76,7 +69,7 @@ The AI coach (powered by **Mistral** or **Gemini**) follows the **Forge Protocol
 
 ### Prerequisites
 - Node.js 18+
-- A MongoDB connection string (e.g. free MongoDB Atlas cluster)
+- A MongoDB connection string (e.g. free MongoDB Atlas cluster) — optional locally: without it, progress stays in the browser
 - An API key for at least one AI provider (Mistral recommended)
 
 ### Installation
@@ -93,7 +86,7 @@ npm install
 cp .env.example .env.local
 # ...then fill in the values (see table below)
 
-# Start the Forge
+# Start the app
 npm run dev
 ```
 
@@ -101,8 +94,8 @@ npm run dev
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `MONGODB_URI` | ✅ | Cloud progress sync (code, notes, mastered list) |
-| `MISTRAL_API_KEY` | ✅* | Default AI coach, used by `/api/chat` |
+| `MONGODB_URI` | ✅ | Cloud progress sync for Interview Prep and the Practice Lab |
+| `MISTRAL_API_KEY` | ✅* | Default AI coach and interviewers, used by `/api/chat` |
 | `NEXT_PUBLIC_GEMINI_API_KEY` | ✅* | Gemini provider (called from the browser — restrict the key) |
 | `GROQ_API_KEY` | optional | Groq models via `/api/chat` |
 | `OPENROUTER_API_KEY` | optional | OpenRouter models via `/api/chat` |
@@ -110,24 +103,11 @@ npm run dev
 | `GITHUB_USERNAME` | optional | Owner of the tracker repo |
 | `GITHUB_TRACKER_REPO` | optional | Repo name that receives activity commits |
 
-\* At least one AI provider key is needed for Forge AI to respond.
+\* At least one AI provider key is needed for the coach and interviewers to respond.
 
 ### Deploy
 
 Deployed on **Vercel** — push to `Main` and set the same environment variables in the Vercel project settings.
-
----
-
-## 🏛️ Project Vocabulary
-
-| Platform Term | DSA Forge Term |
-|---|---|
-| Problems | Missions |
-| Categories | Divisions |
-| Run / Submit | **Run** |
-| Solved | **Mastered** |
-| Notes | Field Notes |
-| Learning | Training |
 
 ---
 

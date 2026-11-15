@@ -12,6 +12,7 @@ import { sectionById } from './problems';
 import { DESIGN_PROMPT_BY_ID } from './system-design';
 import { STORY_SEEDS } from './behavioural';
 import { COMPREHENSION_BY_ID, exerciseLines } from './comprehension';
+import { STACK_BY_ID, stackProgress } from './stack';
 import { PLAN_WEEKS } from './plan';
 
 export function resolveTaskItems(task: PlanTask, state: GoogleState): TaskItem[] {
@@ -43,6 +44,12 @@ export function resolveTaskItems(task: PlanTask, state: GoogleState): TaskItem[]
         const st = state.stories[s.id];
         return { label: s.title, sub: s.drawFrom, link: { tab: 'behavioural', id: s.id }, done: !!(st && st.situation && st.action && st.result) };
       });
+    }
+    case 'stack': {
+      const topic = task.link?.id ? STACK_BY_ID[task.link.id] : undefined;
+      if (!topic) return [];
+      const p = stackProgress(topic, state.stack);
+      return [{ label: topic.title, sub: `${p.answered}/${p.total} answered · ${topic.draw}`, link: { tab: 'stack', id: topic.id }, done: p.done }];
     }
     case 'comprehension': {
       const ex = task.link?.id ? COMPREHENSION_BY_ID[task.link.id] : undefined;

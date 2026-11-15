@@ -3,8 +3,7 @@
 // ======================================================
 // /practice — Practice Lab. Your own coding problems and your
 // own system designs. A separate route with its own document
-// (/api/practice); it never touches NeetCode progress or the
-// Interview Prep plan. Shares only theme + AI/editor settings,
+// (/api/practice); it never touches the Interview Prep plan. Shares only theme + AI/editor settings,
 // and the Prep design system (.gp) so the app looks like one app.
 // ======================================================
 
@@ -12,7 +11,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Toaster } from 'sonner';
 import { Sparkles, MessageSquare, Lightbulb, Gauge, HelpCircle, Eye, ListChecks } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { AI_PROVIDERS } from '@/lib/problems';
+import { AI_PROVIDERS } from '@/lib/ai-providers';
 import type { AIProvider } from '@/lib/types';
 import type { PracticeTab } from '@/lib/practice/types';
 import '../prep/prep.css';
@@ -42,7 +41,7 @@ const INTERVIEWER_ACTIONS: QuickAction[] = [
 export default function PracticeLabPage() {
   const store = usePracticeStore();
 
-  // ── Theme (same key as the Forge and Prep, so all three match) ──
+  // ── Theme (same key as the home page and Prep, so they all match) ──
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
   const toggleTheme = useCallback(() => {
@@ -53,7 +52,7 @@ export default function PracticeLabPage() {
     });
   }, []);
 
-  // ── AI + editor settings (shared keys with the Forge) ──
+  // ── AI + editor settings (shared keys with Interview Prep) ──
   const [showSettings, setShowSettings] = useState(false);
   const [tab, setTab] = useState<PracticeTab>('dsa');
   const [provider, setProvider] = useState<AIProvider>(AI_PROVIDERS[0]);

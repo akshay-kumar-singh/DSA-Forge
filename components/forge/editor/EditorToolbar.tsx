@@ -49,7 +49,7 @@ export default function EditorToolbar({
         {!showLeftPanel && (
           <button
             onClick={onToggleLeftPanel}
-            className="forge-btn w-9 h-9 px-0 shrink-0 flex items-center justify-center border-border-default text-blue-400"
+            className="forge-btn w-9 h-9 px-0 shrink-0 flex items-center justify-center border-border-default text-accent"
             title="Open Missions"
           >
             <Menu size={16} />
@@ -66,7 +66,7 @@ export default function EditorToolbar({
         <button
           onClick={onSave}
           disabled={isSaving}
-          className={clsx('forge-btn h-9', isSaving && 'text-green-400 border-green-400/40')}
+          className={clsx('forge-btn h-9', isSaving && 'text-ok border-ok/40')}
           title="Save (Ctrl+S)"
         >
           <Save size={14} />
@@ -76,7 +76,7 @@ export default function EditorToolbar({
         {/* Field Notes */}
         <button
           onClick={onToggleNotes}
-          className={clsx('forge-btn h-9', showNotes && 'border-blue-500/60 text-blue-400')}
+          className={clsx('forge-btn h-9', showNotes && 'border-accent/60 text-accent')}
           title="Field Notes — your plan & learnings, AI reads them"
         >
           <StickyNote size={14} />
@@ -99,7 +99,7 @@ export default function EditorToolbar({
           value={language}
           onChange={(e) => onLanguageChange(e.target.value as Language)}
           aria-label="Language"
-          className="h-9 px-2 text-[11px] font-black uppercase bg-bg-elevated border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-blue-500/40 transition-colors hidden sm:block"
+          className="h-9 px-2 text-[11px] font-black uppercase bg-bg-elevated border border-border-default text-text-secondary rounded outline-none cursor-pointer hover:border-accent/40 transition-colors hidden sm:block"
         >
           <option value="javascript">JS</option>
           <option value="python">PY</option>
@@ -129,7 +129,7 @@ export default function EditorToolbar({
         {!minimal && !showRightPanel && (
           <button
             onClick={onToggleRightPanel}
-            className="forge-btn h-9 w-9 px-0 flex items-center justify-center border-border-default text-blue-400"
+            className="forge-btn h-9 w-9 px-0 flex items-center justify-center border-border-default text-accent"
             title="Open AI Chat"
           >
             <MessageSquare size={16} />

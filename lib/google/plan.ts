@@ -31,6 +31,12 @@
 // becomes a DSA day. Short check-ins (referral asks, applications, gate
 // checks) ride along on the day they come due.
 //
+// WORK & STACK — questions on your own work and stack (lib/google/stack.ts)
+// ride along on days 1 and 4 of every rhythm week, one topic a session, in
+// order. They are added after the plan is built, so they never move another
+// task, never touch W0–W5, keep the plan's length (and its last date), and
+// leave the taper week clear.
+//
 // Task ids outlive changes to this file: theory, template and post-mortem
 // ids name their role (`w05d0-theory`, `w05d5-review`), side tasks have
 // their own ids (`sd-classic-2`, `st-7`), and problem tasks complete
@@ -40,6 +46,7 @@
 import type { PlanDay, PlanPhase, PlanTask, PlanWeek, PlanSpecial, GoogleState, TaskItem, TaskKind, GoogleProblem, GoogleSection } from './types';
 import { GOOGLE_SECTIONS, GOOGLE_PROBLEMS } from './problems';
 import { STORY_SEEDS } from './behavioural';
+import { STACK_TOPICS } from './stack';
 
 export const EMPTY_START = '2026-09-20';
 const DAY_MS = 86_400_000;
@@ -74,7 +81,7 @@ export const PLAN_PHASES: PlanPhase[] = [
     id: 'P1', title: 'Pattern foundations', weeks: [1, 8],
     gate: ['An unseen medium from patterns 1–7, solved optimally and cleanly, talking aloud, in under 30 minutes — three times in a row on different days', 'Binary-search bounds, the O(1) queue and MinHeap written from memory in under 5 minutes each'],
     gateHelp: [
-      'Unseen means you have never solved it, and every problem in W1–W7 is on your plan — so take a medium from those patterns that you have not done: an unsolved one in the NeetCode track, or one from LeetCode (Sum of Subarray Minimums, Find the Duplicate Number, Top K Frequent Words). Thirty-minute timer, no coach, out loud. It counts only if it is optimal, clean and on time — three runs on three different days in a row; a miss resets the count.',
+      'Unseen means you have never solved it, and every problem in W1–W7 is on your plan — so take a medium from those patterns that you have not done, from LeetCode (Sum of Subarray Minimums, Find the Duplicate Number, Top K Frequent Words); paste it into the Practice Lab to run it here. Thirty-minute timer, no coach, out loud. It counts only if it is optimal, clean and on time — three runs on three different days in a row; a miss resets the count.',
       'The three templates introduced in weeks 4, 5 and 7. Blank editor, timer, no notes. If one takes longer than five minutes, rewrite it daily until it does not.',
     ],
   },
@@ -82,7 +89,7 @@ export const PLAN_PHASES: PlanPhase[] = [
     id: 'P2', title: 'The hard core — trees, graphs, DP', weeks: [9, 16],
     gate: ['Any unseen medium from any pattern in under 30 minutes', 'Any graph problem in under 25', 'A 2-D DP problem solved without looking up the recurrence', 'UnionFind, memoise and Trie written from memory in under 5 minutes each'],
     gateHelp: [
-      'Same standard as Gate 1, from any pattern: a medium you have not solved (NeetCode track or LeetCode), 30 minutes, optimal, clean, out loud.',
+      'Same standard as Gate 1, from any pattern: a medium you have not solved (from LeetCode — the Practice Lab runs it), 30 minutes, optimal, clean, out loud.',
       'A graph medium you have not solved — Open the Lock, Keys and Rooms or Path With Minimum Effort on LeetCode — under 25 minutes including the dry run.',
       'A 2-D DP problem you have not seen — Distinct Subsequences, Unique Paths II or Dungeon Game on LeetCode. Write the recurrence yourself before coding: no notes, no search. If you had to look it up, it does not count.',
       'The three templates introduced in weeks 13, 14 and 16. Blank editor, timer, no notes.',
@@ -99,9 +106,10 @@ export const PLAN_PHASES: PlanPhase[] = [
   },
   {
     id: 'P4', title: 'Interview mode', weeks: [23, 26],
-    gate: ['Four consecutive mock rounds at a hire-equivalent standard, judged by someone who is not you'],
+    gate: ['Four consecutive mock rounds at a hire-equivalent standard, judged by someone who is not you', 'Every Work & Stack topic answered, and your pitch and two Paywize deep dives said aloud without notes'],
     gateHelp: [
       'The Mocks tab tracks your hire-level streak (score ≥ 3.0, four in a row). The AI interviewer counts, but a real person — a friend who interviews, or a paid mock — is the honest version. Mixed round types are fine.',
+      'Work & Stack tab: every topic shows all its answers written. Then, without the page open: "Tell me about yourself" in 90 seconds, and two Paywize topics (say the rate limiter and the workers) end to end — the interviewer\'s follow-ups included. Use the tab\'s Interview me to check.',
     ],
   },
 ];
@@ -157,10 +165,10 @@ export const PLAN_WEEKS: PlanWeek[] = [
 /** The shape of every week from W6 on (see the header). */
 type SideStream = 'design' | 'story' | 'extra' | 'round';
 export const WEEKLY_RHYTHM: readonly { dsa: number; side?: SideStream; label: string }[] = [
-  { dsa: 2, label: 'DSA — two problems' },
+  { dsa: 2, label: 'DSA — two problems + a Work & Stack session' },
   { dsa: 1, side: 'story', label: 'DSA — one problem + a STAR story' },
   { dsa: 0, side: 'design', label: 'System design' },
-  { dsa: 2, label: 'DSA — two problems' },
+  { dsa: 2, label: 'DSA — two problems + a Work & Stack session' },
   { dsa: 1, side: 'extra', label: 'DSA — one problem + a short extra' },
   { dsa: 2, label: 'DSA — two problems' },
   { dsa: 0, side: 'round', label: 'A round — mock or code comprehension' },
@@ -245,6 +253,7 @@ const SIDE: SideTask[] = [
     { label: 'Morning: two easy warm-ups from the toolkit, out loud, 10 minutes each', link: { tab: 'dsa', section: 'toolkit' } },
     { label: 'Reread your notes for the 16 patterns — trigger lines only, not solutions', link: { tab: 'dsa', section: 'arrays', theory: true } },
     { label: 'Reread the 12 STAR stories once; say the two weakest aloud', link: { tab: 'behavioural' } },
+    { label: 'Reread your Work & Stack answers; say your pitch and one Paywize deep dive aloud', link: { tab: 'stack' } },
     { label: 'Three questions ready for each interviewer (team, on-call, how L3s grow)' },
     { label: 'Environment: camera, mic, quiet room, water, shared doc / editor tested' },
   ] },
@@ -498,7 +507,38 @@ export function buildPlan(planStartISO: string): PlanDay[] {
     idle = tasks.length ? 0 : idle + 1;
     push(week, tasks);
   }
+  addStackSessions(days);
   return days;
+}
+
+/** Work & Stack sessions go on these days of each rhythm week (0-based: day 1 and day 4, both "two problems" days). */
+const STACK_SLOTS = [0, 3];
+
+/**
+ * Hang the Work & Stack sessions on a finished plan, in topic order: one on
+ * days 1 and 4 of every rhythm week (counted from the first W6 day), never on
+ * a rest-only day or in the taper week. Nothing else moves and no day is
+ * added, so every tick keeps its day and the last date stays where it was.
+ * If topics ever outnumber those days, the rest go on the latest free days.
+ */
+function addStackSessions(days: PlanDay[]): void {
+  const first = days.findIndex(d => d.week >= MIX_FROM_WEEK);
+  if (first < 0) return;
+  const free = (d: PlanDay) => d.week !== 26 && d.tasks.some(t => t.kind !== 'rest') && !d.tasks.some(t => t.kind === 'stack');
+  const queue = STACK_TOPICS.map((t, i) => ({
+    id: `ws-${t.id}`,
+    kind: 'stack' as const,
+    text: `Work & Stack ${i + 1} of ${STACK_TOPICS.length} — ${t.title}: answer the ${t.questions.length} questions in your own words (notes, not essays), then say each one aloud in under two minutes.`,
+    link: { tab: 'stack' as const, id: t.id },
+  }));
+  const place = (d: PlanDay) => { const t = queue.shift()!; d.tasks.push({ ...t, day: d.day, week: d.week }); };
+  for (let i = first; i < days.length && queue.length; i++) {
+    if (STACK_SLOTS.includes((i - first) % WEEKLY_RHYTHM.length) && free(days[i])) place(days[i]);
+  }
+  if (queue.length) {
+    const spare = days.slice(first).filter(free).slice(-queue.length);
+    for (const d of spare) place(d);
+  }
 }
 
 let planCache: { start: string; days: PlanDay[] } | null = null;

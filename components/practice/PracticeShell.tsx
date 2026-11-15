@@ -37,16 +37,16 @@ export default function PracticeShell({
     <div className="gp h-screen w-full flex flex-col overflow-hidden">
       <header className="h-14 shrink-0 border-b gp-border gp-panel flex items-center gap-2 px-3 md:px-4">
         <Link href="/" className="gp-btn gp-btn-ghost gp-btn-sm gp-t3 -ml-1 shrink-0" title="Back to DSA Forge">
-          <ArrowLeft size={14} /><span className="hidden md:inline">Forge</span>
+          <ArrowLeft size={14} /><span className="hidden md:inline">Home</span>
         </Link>
         <div className="flex items-center gap-2 pl-2 border-l gp-border shrink-0">
-          <FlaskConical size={16} className="gp-purple shrink-0" aria-hidden />
+          <FlaskConical size={16} className="gp-blue shrink-0" aria-hidden />
           <span className="gp-display text-[15px] font-bold gp-t1 whitespace-nowrap hidden lg:inline">Practice Lab</span>
         </div>
 
         <nav className="flex items-center gap-0.5 ml-2 min-w-0 gp-scroll-x" aria-label="Practice sections">
           {NAV.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => onTab(id)} className={clsx('gp-tab shrink-0', tab === id && 'gp-tab-active')} aria-current={tab === id ? 'page' : undefined} aria-label={label} title={label}>
+            <button key={id} onClick={() => onTab(id)} className={clsx('gp-tab shrink-0 font-display', tab === id && 'gp-tab-active')} aria-current={tab === id ? 'page' : undefined} aria-label={label} title={label}>
               <Icon size={15} />
               <span className="gp-tab-label">{label}</span>
               <span className="gp-chip gp-chip-xs">{id === 'dsa' ? counts.problems : counts.designs}</span>

@@ -93,7 +93,7 @@ export default function DsaLab({ theme, store, orientation, editorFontSize, edit
     try {
       // `__practice__` is unknown to the runner, so nothing is auto-injected —
       // your own console.log / print calls are the test.
-      const r = await runCode(codeRef.current, language, '__practice__');
+      const r = await runCode(codeRef.current, language);
       setOutput(r);
       if (r.includes('❌')) toast.error('Execution failed', { id }); else toast.success('Execution complete', { id });
     } catch { toast.error('Execution error', { id }); } finally { setIsRunning(false); }

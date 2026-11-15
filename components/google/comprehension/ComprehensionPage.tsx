@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import Editor from '@monaco-editor/react';
+import { defineForgeThemes, forgeTheme } from '@/lib/monaco-theme';
 import { GripVertical, GripHorizontal, FileSearch, Play, Pause, RotateCcw, Lock, Check, Flag, AlertTriangle, Eye, FileCode2, Menu, Lightbulb, HelpCircle, Gauge, Timer as TimerIcon } from 'lucide-react';
 import { clsx } from 'clsx';
 import { toast } from 'sonner';
@@ -236,7 +237,8 @@ export default function ComprehensionPage({ theme, store, orientation, editorFon
                 key={`${ex.id}:${fileName}`}
                 height="100%"
                 language={fileName.endsWith('.jsx') ? 'javascript' : 'javascript'}
-                theme={theme === 'dark' ? 'vs-dark' : 'light'}
+                theme={forgeTheme(theme)}
+                beforeMount={defineForgeThemes}
                 value={sourceOf(fileName)}
                 onChange={handleCode}
                 options={{

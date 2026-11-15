@@ -47,13 +47,13 @@ const ChatMessage = React.memo(function ChatMessage({ theme, message, isLatest }
       <div className={clsx(
         'w-8 h-8 rounded-full flex items-center justify-center shrink-0 border',
         isUser
-          ? 'bg-blue-500/20 border-blue-500/40'
+          ? 'bg-accent/20 border-accent/40'
           : 'bg-bg-elevated border-border-default',
         isLatest && !isUser && 'pulse-glow'
       )}>
         {isUser
-          ? <User size={14} className="text-blue-400" />
-          : <Bot size={14} className="text-blue-400" />
+          ? <User size={14} className="text-accent" />
+          : <Bot size={14} className="text-accent" />
         }
       </div>
 
@@ -61,7 +61,7 @@ const ChatMessage = React.memo(function ChatMessage({ theme, message, isLatest }
       <div className={clsx(
         'flex-1 min-w-0 rounded-lg px-4 py-3 text-sm border',
         isUser
-          ? 'bg-blue-500/10 border-blue-500/25 text-text-primary'
+          ? 'bg-accent/10 border-accent/25 text-text-primary'
           : 'bg-bg-surface border-border-subtle text-text-primary'
       )}>
         {parts.map((part, i) =>

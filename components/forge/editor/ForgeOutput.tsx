@@ -33,18 +33,18 @@ export default function ForgeOutput({ output, height, onClose, onResize }: Forge
     >
       {/* Drag handle */}
       <div
-        className="h-2 cursor-row-resize flex items-center justify-center shrink-0 hover:bg-blue-500/8 transition-colors"
+        className="h-2 cursor-row-resize flex items-center justify-center shrink-0 hover:bg-accent/8 transition-colors"
         onMouseDown={handleMouseDown}
       >
-        <div className="w-8 h-[2px] rounded-full bg-blue-500/30" />
+        <div className="w-8 h-[2px] rounded-full bg-accent/30" />
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden p-4">
         {/* Header */}
         <div className="flex items-center justify-between mb-3 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-green-400">
+            <span className="w-2 h-2 rounded-full bg-ok animate-pulse" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-ok">
               Forge Output
             </span>
           </div>

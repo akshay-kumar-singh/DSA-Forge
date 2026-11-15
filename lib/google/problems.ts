@@ -2,8 +2,6 @@
 // GOOGLE PREP — problem set
 // Organised by the 14 patterns in "Six Months to Google",
 // split into 16 sections that map 1:1 onto plan weeks.
-// Separate from NeetCode 150 (lib/problems.ts) by design —
-// mastery, code and notes never cross over.
 // ======================================================
 
 import type { GoogleProblem, GoogleSection, Difficulty, DesignSpec } from './types';

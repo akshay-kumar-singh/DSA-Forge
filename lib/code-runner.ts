@@ -1,5 +1,3 @@
-import { PROBLEM_INFO } from './problems';
-
 const JUDGE0_API = 'https://ce.judge0.com/submissions?wait=true';
 
 const LANGUAGE_MAP: Record<string, number> = {
@@ -9,72 +7,13 @@ const LANGUAGE_MAP: Record<string, number> = {
   javascript: 63, // Node.js 12.14.0
 };
 
-function getTestInjection(code: string, language: string, selectedProblem: string): string {
-  const info = PROBLEM_INFO[selectedProblem];
-  if (!info || !info.example) return '';
-
-  const safeName = selectedProblem.replace(/[^a-zA-Z0-9]/g, '');
-  const camelCase = safeName.charAt(0).toLowerCase() + safeName.slice(1);
-  const snake_case = safeName.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`).replace(/^_/, '');
-  
-  const argsPart = info.example.split('->')[0].trim();
-  const values = argsPart.split(',').map(s => {
-    const parts = s.split('=');
-    return parts.length > 1 ? parts[1].trim() : s.trim();
-  }).join(', ');
-
-  switch (language) {
-    case 'javascript':
-      if (code.includes('console.log')) return '';
-      return `\n\n// --- Forge Auto-Test ---\nconsole.log("Input: ${argsPart}");\nconsole.log("Output:", ${camelCase}(${values}));`;
-    
-    case 'python':
-      if (code.includes('print(')) return '';
-      const pyMethod = code.includes('class Solution') 
-        ? `Solution().${snake_case}(${values})` 
-        : `${snake_case}(${values})`;
-      return `\n\n# --- Forge Auto-Test ---\nprint(f"Input: ${argsPart}")\nprint(f"Output: {${pyMethod}}")`;
-    
-    case 'java':
-      if (code.includes('System.out.println')) return '';
-      return `
-// --- Forge Auto-Test ---
-class Main {
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        System.out.println("Input: ${argsPart}");
-        System.out.println("Output: " + sol.${camelCase}(${values}));
-    }
-}
-`;
-    
-    case 'cpp':
-      if (code.includes('cout <<')) return '';
-      return `
-// --- Forge Auto-Test ---
-#include <iostream>
-int main() {
-    Solution sol;
-    std::cout << "Input: ${argsPart}" << std::endl;
-    std::cout << "Output: " << sol.${camelCase}(${values}) << std::endl;
-    return 0;
-}
-`;
-    
-    default:
-      return '';
-  }
-}
-
-async function runRemote(code: string, language: string, selectedProblem: string): Promise<string> {
+async function runRemote(code: string, language: string): Promise<string> {
   const languageId = LANGUAGE_MAP[language];
   if (!languageId) {
     return `❌ Unsupported language for remote execution: ${language}`;
   }
 
   let codeToExecute = code;
-  const injection = getTestInjection(code, language, selectedProblem);
-  codeToExecute += injection;
 
   // Add common headers for C++ if missing
   if (language === 'cpp' && !code.includes('#include')) {
@@ -118,13 +57,14 @@ async function runRemote(code: string, language: string, selectedProblem: string
   }
 }
 
-export async function runCode(
-  code: string,
-  language: string,
-  selectedProblem: string,
-): Promise<string> {
+/**
+ * Runs code as written: JavaScript in the browser, other languages on Judge0.
+ * Callers add their own test lines first (Interview Prep injects its examples
+ * in lib/google/runner.ts; the Practice Lab runs the code untouched).
+ */
+export async function runCode(code: string, language: string): Promise<string> {
   if (language !== 'javascript') {
-    return runRemote(code, language, selectedProblem);
+    return runRemote(code, language);
   }
 
   const logs: string[] = [];
@@ -141,11 +81,7 @@ export async function runCode(
   };
 
   try {
-    let codeToExecute = code;
-    const injection = getTestInjection(code, language, selectedProblem);
-    codeToExecute += injection;
-
-    const execute = new Function(codeToExecute);
+    const execute = new Function(code);
     execute();
     return logs.join('\n') || '✅ Execution complete (no console.log output)';
   } catch (err: unknown) {

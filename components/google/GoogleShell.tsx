@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
-import { Sun, Moon, Settings, Save, Loader2, CalendarDays, Code2, Network, Users, Timer, ListChecks, ArrowLeft, Cloud, CloudOff, Target, NotebookPen, Sparkles, FileSearch } from 'lucide-react';
+import { Sun, Moon, Settings, Save, Loader2, CalendarDays, Code2, Network, Users, Briefcase, Timer, ListChecks, ArrowLeft, Cloud, CloudOff, Target, NotebookPen, Sparkles, FileSearch } from 'lucide-react';
 import type { GoogleTab } from '@/lib/google/types';
 import type { PlanStatus } from '@/lib/google/plan';
 
@@ -12,6 +12,7 @@ const NAV: { id: GoogleTab; label: string; icon: React.ComponentType<{ size?: nu
   { id: 'dsa', label: 'DSA', icon: Code2 },
   { id: 'design', label: 'System Design', icon: Network },
   { id: 'behavioural', label: 'Behavioural', icon: Users },
+  { id: 'stack', label: 'Work & Stack', icon: Briefcase },
   { id: 'mocks', label: 'Mocks', icon: Timer },
   { id: 'comprehension', label: 'Comprehension', icon: FileSearch },
   { id: 'plan', label: 'Plan', icon: ListChecks },
@@ -44,15 +45,15 @@ export default function GoogleShell({ theme, onToggleTheme, tab, onTab, status, 
     <div className="gp h-screen w-full flex flex-col overflow-hidden">
       <header className="h-14 shrink-0 border-b gp-border gp-panel flex items-center gap-2 px-3 md:px-4">
         <Link href="/" className="gp-btn gp-btn-ghost gp-btn-sm gp-t3 -ml-1 shrink-0" title="Back to DSA Forge">
-          <ArrowLeft size={14} /><span className="hidden md:inline">Forge</span>
+          <ArrowLeft size={14} /><span className="hidden md:inline">Home</span>
         </Link>
         <div className="flex items-center gap-2 pl-2 border-l gp-border shrink-0">
           <Target size={16} className="gp-blue shrink-0" aria-hidden />
           <span className="gp-display text-[15px] font-bold gp-t1 whitespace-nowrap hidden lg:inline">Interview Prep</span>
         </div>
 
-        {/* Only the tab you are on spells itself out — eight labels never fit, and
-            eight anonymous icons lose you. Everything keeps a tooltip. */}
+        {/* Only the tab you are on spells itself out — nine labels never fit, and
+            nine anonymous icons lose you. Everything keeps a tooltip. */}
         <nav className="flex items-center gap-0.5 ml-2 min-w-0 gp-scroll-x" aria-label="Interview prep sections">
           {NAV.map(({ id, label, icon: Icon }) => {
             const active = tab === id;
@@ -60,7 +61,7 @@ export default function GoogleShell({ theme, onToggleTheme, tab, onTab, status, 
               <button
                 key={id}
                 onClick={() => onTab(id)}
-                className={clsx('gp-tab shrink-0', active && 'gp-tab-active')}
+                className={clsx('gp-tab shrink-0 font-display', active && 'gp-tab-active')}
                 aria-current={active ? 'page' : undefined}
                 aria-label={label}
                 title={label}

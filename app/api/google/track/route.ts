@@ -5,13 +5,12 @@ import type { GoogleTrackAction } from '@/lib/google/track';
 // ======================================================
 // POST /api/google/track — one commit per event in the tracker
 // repo (prep/log.json + prep/stats.json), so the Prep
-// track shows up in the contribution graph exactly like the
-// NeetCode Forge does with log.json / stats.json at the root.
+// track shows up in the contribution graph.
 // ======================================================
 
 const LABEL: Record<GoogleTrackAction, string> = {
   save: '📝 Save', mastered: '✅ Mastered', unmastered: '🔄 Unmastered', revised: '📚 Revised',
-  design: '🏗️ Design', story: '💬 Story', mock: '🎤 Mock', day: '📅 Day done', gate: '🚩 Gate',
+  design: '🏗️ Design', story: '💬 Story', stack: '🧰 Work & Stack', mock: '🎤 Mock', day: '📅 Day done', gate: '🚩 Gate',
   drill: '⚡ Drill', referral: '🤝 Referral', apply: '📨 Applied', comprehension: '🔍 Comprehension',
 };
 
@@ -19,7 +18,7 @@ interface Activity { timestamp: string; action: GoogleTrackAction; details: stri
 type Counter = Record<GoogleTrackAction, number>;
 interface Stats { totals: Counter; dailyStats: Record<string, Counter> }
 
-const zero = (): Counter => ({ save: 0, mastered: 0, unmastered: 0, revised: 0, design: 0, story: 0, mock: 0, day: 0, gate: 0, drill: 0, referral: 0, apply: 0, comprehension: 0 });
+const zero = (): Counter => ({ save: 0, mastered: 0, unmastered: 0, revised: 0, design: 0, story: 0, stack: 0, mock: 0, day: 0, gate: 0, drill: 0, referral: 0, apply: 0, comprehension: 0 });
 
 export async function POST(req: Request) {
   try {
