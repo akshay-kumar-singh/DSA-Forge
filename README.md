@@ -2,7 +2,10 @@
 
 > **Train like a hero. Think like an engineer. Never quit again.**
 
-**DSA Forge** is a personal interview-preparation app: a day-by-day plan to the interview loop, an AI coach that never hands you the solution, and AI interviewers for every round. Two tracks, each with its own saved progress.
+**DSA Forge** is a personal preparation app with two halves. The home page (`/`) asks what you are preparing for:
+
+*   **Private** (`/private`) — software interviews: a day-by-day plan to the interview loop, an AI coach that never hands you the solution, and AI interviewers for every round. Two tracks, each with its own saved progress.
+*   **Govt** (`/govt`) — UPSC, BPSC, SSC, Railway and Bank exams: one common syllabus first, then the extras and mocks of the exam you sit next.
 
 **Live:** https://dsa-forge-akshay.vercel.app/
 
@@ -37,7 +40,18 @@ The 26-week roadmap as a daily plan. **Today** shows the first plan day with wor
 ### 🧪 Track 02 — Practice Lab (`/practice`)
 Your own problems and your own system designs — paste any question, draw any system, keep it all for revision, with the same coach and editor.
 
-### ⚙️ Shared by both
+### 🏛️ Govt Prep (`/govt`)
+Study once, be ready for all: finished topics count in every exam that asks them.
+
+*   **Today & Plan** — a daily plan at the pace you choose. What is not finished stays next in line. A test on the week's topics every Sunday.
+*   **Syllabus** — 212 topics: maths, reasoning, English, general studies and computer, plus the extras of each exam. Every topic has short notes and practice; fact topics have tables with a self-test.
+*   **Exams** — 15 exams with pattern, full syllabus, roadmap, dates, cut-offs and books.
+*   **Mocks** — 25 papers in the real pattern with section clocks, negative marking and a review. Questions come from a seeded engine (`lib/govt/questions`): a finished paper is stored as its seed and answers only. Raise `ENGINE_VERSION` whenever the questions change.
+*   **Notes** — current-affairs journal, answer writing with an AI checker, topic notes.
+
+Exam facts carry the date they were checked (`lib/govt/exams`). Update them when a new notice comes out. Progress is saved through `/api/govt` in its own collection.
+
+### ⚙️ Shared by the interview tracks
 *   **Code runner** — JavaScript runs in the browser; **Python, Java and C++** run on the Judge0 API. Interview Prep appends each problem's example as an auto-test.
 *   **Monaco editor**, Mermaid diagrams, dark and light themes, AI provider and font settings.
 *   **Progress** — every change lands in localStorage within a second and in MongoDB a few seconds later; a blank browser can never overwrite saved progress.
@@ -94,7 +108,7 @@ npm run dev
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `MONGODB_URI` | ✅ | Cloud progress sync for Interview Prep and the Practice Lab |
+| `MONGODB_URI` | ✅ | Cloud progress sync for Interview Prep, the Practice Lab and Govt Prep |
 | `MISTRAL_API_KEY` | ✅* | Default AI coach and interviewers, used by `/api/chat` |
 | `NEXT_PUBLIC_GEMINI_API_KEY` | ✅* | Gemini provider (called from the browser — restrict the key) |
 | `GROQ_API_KEY` | optional | Groq models via `/api/chat` |

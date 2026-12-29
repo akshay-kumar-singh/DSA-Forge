@@ -44,7 +44,7 @@ export default function GoogleShell({ theme, onToggleTheme, tab, onTab, status, 
   return (
     <div className="gp h-screen w-full flex flex-col overflow-hidden">
       <header className="h-14 shrink-0 border-b gp-border gp-panel flex items-center gap-2 px-3 md:px-4">
-        <Link href="/" className="gp-btn gp-btn-ghost gp-btn-sm gp-t3 -ml-1 shrink-0" title="Back to DSA Forge">
+        <Link href="/private" className="gp-btn gp-btn-ghost gp-btn-sm gp-t3 -ml-1 shrink-0" title="Back to DSA Forge">
           <ArrowLeft size={14} /><span className="hidden md:inline">Home</span>
         </Link>
         <div className="flex items-center gap-2 pl-2 border-l gp-border shrink-0">

@@ -1,0 +1,149 @@
+/* ==========================================================================
+   GOVT PREP — the green side. Same design system as /prep (.gp); only the
+   colours change, so the two sides read as one app.
+   ========================================================================== */
+
+.gp.gv {
+  --gp-ground: #0c1310;
+  --gp-surface: #121b17;
+  --gp-surface-2: #18241f;
+  --gp-surface-3: #1f2e28;
+  --gp-border: #21312a;
+  --gp-border-strong: #375146;
+  --gp-text: #eef6f1;
+  --gp-text-2: #b7c9bf;
+  --gp-text-3: #84998f;
+  --gp-blue: #6fcf9f;
+  --gp-blue-strong: #93e0b9;
+  --gp-blue-wash: rgba(111, 207, 159, 0.13);
+  --gp-green: #6fcf9f;
+  --gp-green-wash: rgba(111, 207, 159, 0.13);
+  --gp-kicker: #58b98a;
+  --gp-primary: #6fcf9f;
+  --gp-primary-hover: #93e0b9;
+  --gp-on-primary: #06281a;
+  --gp-tab-active-bg: rgba(111, 207, 159, 0.14);
+  --gp-tab-active-fg: #93e0b9;
+  --gp-track: #1f2e27;
+  /* chart series, checked for colour-blind safety on this surface */
+  --gv-s1: #338ced;
+  --gv-s2: #e76624;
+  --gv-s3: #00a888;
+  --gv-s4: #d28e05;
+  --gv-s5: #e24d8b;
+}
+
+:root[data-theme='light'] .gp.gv {
+  --gp-ground: #f5f8f5;
+  --gp-surface: #ffffff;
+  --gp-surface-2: #f2f6f3;
+  --gp-surface-3: #e7efe9;
+  --gp-border: #dde7e0;
+  --gp-border-strong: #c2d2c8;
+  --gp-text: #101a15;
+  --gp-text-2: #4a5b52;
+  --gp-text-3: #66766d;
+  --gp-blue: #0b6b48;
+  --gp-blue-strong: #084f35;
+  --gp-blue-wash: #e2f1e9;
+  --gp-green: #0b6b48;
+  --gp-green-wash: #e2f1e9;
+  --gp-kicker: #2f7d5a;
+  --gp-primary: #0b6b48;
+  --gp-primary-hover: #084f35;
+  --gp-on-primary: #ffffff;
+  --gp-tab-active-bg: #0b6b48;
+  --gp-tab-active-fg: #ffffff;
+  --gp-track: #dbe7df;
+  --gv-s1: #257de0;
+  --gv-s2: #f47230;
+  --gv-s3: #00b894;
+  --gv-s4: #f2a600;
+  --gv-s5: #ee7fac;
+}
+
+/* Six tabs fit with their names from here on; below 768px they move to the bottom bar. */
+@media (min-width: 1080px) { .gv .gp-tab-label { display: inline; } }
+@media (min-width: 1440px) and (max-width: 1679px) { .gv .gp-brand-label { display: inline; } .gv .gp-tab { padding: 0 13px; gap: 6px; } }
+
+.gv-tabbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); }
+.gv-tabbar a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; font-size: 10.5px; font-weight: 600; color: var(--gp-text-3); }
+.gv-tabbar a[aria-current='page'] { color: var(--gp-blue); }
+@media (min-width: 768px) { .gv-tabbar { display: none; } }
+
+.gv a:focus-visible, .gv button:focus-visible, .gv summary:focus-visible { outline: 2px solid var(--gp-blue); outline-offset: 2px; }
+
+/* A page inside the shell */
+.gv-page { max-width: 68rem; margin-inline: auto; padding: 1.25rem 1rem 3rem; }
+@media (min-width: 768px) { .gv-page { padding: 1.75rem 1.5rem 4rem; } }
+.gv-title { font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; color: var(--gp-text); text-wrap: balance; }
+
+/* Segmented control */
+.gv-seg { display: inline-flex; max-width: 100%; gap: 2px; padding: 3px; border-radius: 999px; background: var(--gp-surface-3); overflow-x: auto; scrollbar-width: none; }
+.gv-seg::-webkit-scrollbar { display: none; }
+.gv-seg > * { flex: none; padding: 6px 14px; border-radius: 999px; font-family: var(--font-display); font-size: 13px; font-weight: 650; color: var(--gp-text-2); white-space: nowrap; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.gv-seg > *:hover { color: var(--gp-text); }
+.gv-seg > [aria-selected='true'], .gv-seg > [aria-pressed='true'], .gv-seg > [aria-current='page'] { background: var(--gp-surface); color: var(--gp-text); box-shadow: var(--gp-shadow); }
+
+/* Session ticks: one small box per study session of a topic */
+.gv-part { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--gp-border-strong); background: var(--gp-surface); color: var(--gp-text-3); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; transition: all 0.12s ease; }
+.gv-part:hover { border-color: var(--gp-blue); color: var(--gp-blue); }
+.gv-part[aria-pressed='true'] { background: var(--gp-blue); border-color: var(--gp-blue); color: var(--gp-on-primary); }
+
+/* The steps of a roadmap: a rail with stops */
+.gv-steps { position: relative; }
+.gv-steps > li { position: relative; padding-left: 2.5rem; }
+.gv-steps > li::before { content: ''; position: absolute; left: 0.8125rem; top: 2rem; bottom: -1rem; width: 2px; background: var(--gp-border-strong); }
+.gv-steps > li:last-child::before { display: none; }
+.gv-stop { position: absolute; left: 0; top: 0.125rem; width: 1.75rem; height: 1.75rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 12.5px; font-weight: 750; background: var(--gp-surface); border: 2px solid var(--gp-border-strong); color: var(--gp-text-2); }
+.gv-stop[data-state='now'] { border-color: var(--gp-blue); color: var(--gp-blue); }
+.gv-stop[data-state='done'] { background: var(--gp-blue); border-color: var(--gp-blue); color: var(--gp-on-primary); }
+
+/* Plain data tables */
+.gv-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.gv-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--gp-text-3); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--gp-border); white-space: nowrap; }
+.gv-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--gp-border); vertical-align: top; color: var(--gp-text-2); }
+.gv-table tr:last-child td { border-bottom: 0; }
+.gv-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gv-table th:last-child, .gv-table td:last-child { padding-right: 0; }
+
+.gv-dots li { position: relative; padding-left: 1rem; }
+.gv-dots li::before { content: ''; position: absolute; left: 0.125rem; top: 0.62em; width: 5px; height: 5px; border-radius: 999px; background: var(--gp-kicker); }
+
+/* Data tables inside a question: every cell has its own box, like on paper */
+.gv-grid { width: auto; min-width: min(100%, 26rem); }
+.gv-grid th, .gv-grid td { padding: 7px 12px; border: 1px solid var(--gp-border); }
+.gv-grid tr:last-child td { border-bottom: 1px solid var(--gp-border); }
+.gv-grid th:last-child, .gv-grid td:last-child { padding-right: 12px; }
+
+/* Options of a question */
+.gv-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--gp-border-strong); background: var(--gp-surface); color: var(--gp-text); font-size: 14.5px; line-height: 1.45; text-align: left; transition: border-color 0.12s ease, background 0.12s ease; }
+.gv-option:hover:not(:disabled) { border-color: var(--gp-blue); background: var(--gp-surface-2); }
+.gv-option:disabled { cursor: default; }
+.gv-letter { flex: none; width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; border: 1.5px solid var(--gp-border-strong); color: var(--gp-text-2); }
+.gv-option[data-state='picked'] { border-color: var(--gp-blue); background: var(--gp-blue-wash); }
+.gv-option[data-state='picked'] .gv-letter { background: var(--gp-blue); border-color: var(--gp-blue); color: var(--gp-on-primary); }
+.gv-option[data-state='right'] { border-color: var(--gp-green); background: var(--gp-green-wash); }
+.gv-option[data-state='right'] .gv-letter { background: var(--gp-green); border-color: var(--gp-green); color: var(--gp-on-primary); }
+.gv-option[data-state='wrong'] { border-color: var(--gp-red); background: var(--gp-red-wash); }
+.gv-option[data-state='wrong'] .gv-letter { background: var(--gp-red); border-color: var(--gp-red); color: var(--gp-surface); }
+
+.gv-pip { width: 9px; height: 9px; border-radius: 999px; background: var(--gp-track); }
+.gv-pip[data-state='now'] { box-shadow: 0 0 0 2px var(--gp-surface), 0 0 0 3.5px var(--gp-blue); }
+.gv-pip[data-state='right'] { background: var(--gp-green); }
+.gv-pip[data-state='wrong'] { background: var(--gp-red); }
+
+/* How much of a subject an exam asks: empty, half, full */
+.gv-share { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 999px; border: 1.5px solid var(--gp-border-strong); vertical-align: -1px; }
+.gv-share[data-level='1'] { border-color: var(--gp-blue); background: linear-gradient(90deg, var(--gp-blue) 50%, transparent 50%); }
+.gv-share[data-level='2'] { border-color: var(--gp-blue); background: var(--gp-blue); }
+
+/* Question palette of a running paper */
+.gv-cell { width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; position: relative; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; border: 1.5px solid var(--gp-border-strong); color: var(--gp-text-2); background: var(--gp-surface); }
+.gv-cell[data-state='answered'] { background: var(--gp-blue); border-color: var(--gp-blue); color: var(--gp-on-primary); }
+.gv-cell[data-state='left'] { border-color: var(--gp-red); color: var(--gp-red); }
+.gv-cell[data-flag]::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 999px; background: var(--gp-yellow); border: 2px solid var(--gp-surface); }
+.gv-cell[aria-current='true'] { outline: 2px solid var(--gp-text); outline-offset: 1.5px; }
+
+/* Rows with a line between them: a round corner would bend the line. */
+.gp.gv .gp-divide > * { border-radius: 0; }

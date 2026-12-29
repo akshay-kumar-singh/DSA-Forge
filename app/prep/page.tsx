@@ -138,7 +138,7 @@ export default function InterviewPrepPage() {
       const st = e.state as { gp?: string; tab?: GoogleTab } | null;
       if (st?.gp === 'tab' && st.tab && TABS.includes(st.tab)) applyTab(st.tab);
       // Leaving: run after Next's own popstate restore (registered after this listener) so it cannot override us.
-      else if (!st || st.gp === 'root') setTimeout(() => router.replace('/'), 0);
+      else if (!st || st.gp === 'root') setTimeout(() => router.replace('/private'), 0);
     };
     window.addEventListener('popstate', onPop);
     return () => { clearTimeout(seed); window.removeEventListener('popstate', onPop); };
