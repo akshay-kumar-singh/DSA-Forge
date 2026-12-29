@@ -1,57 +1,61 @@
 import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/mongoose';
 import GovtPrep from '@/lib/models/GovtPrep';
+import { TOPIC_IDS, type Done } from '@/lib/govt/topics';
+import { applyChanges, type Changes } from '@/lib/govt/ticks';
 
 // Same static user as /api/google and /api/practice until auth exists.
 const USER_ID = '00000000-0000-0000-0000-000000000000';
 
-/** Settings alone (start date, pace, next exam) are not work: only ticks, notes, answers and scores are. */
-function isEmptyState(data: unknown): boolean {
-  const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  const size = (v: unknown) => (Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0);
-  return ['done', 'current', 'notes', 'journal', 'stats', 'attempts', 'logged', 'answers'].every(k => size(d[k]) === 0);
+type Saved = { done?: Done } & Record<string, unknown>;
+
+/** The saved document, or null when there is none. An unreadable one is an error: it must not be replaced by a few new ticks. */
+async function readSaved(): Promise<Saved | null> {
+  const doc = await GovtPrep.findOne({ userId: USER_ID }).lean<{ payload?: string }>();
+  return doc ? JSON.parse(doc.payload || '{}') ?? {} : null;
 }
 
-const parse = (payload: string): unknown => { try { return JSON.parse(payload); } catch { return null; } };
+function readChanges(raw: unknown): Changes | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Changes = {};
+  for (const [id, day] of Object.entries(raw)) {
+    if (!TOPIC_IDS.has(id)) continue;
+    if (day === null || (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day))) out[id] = day;
+  }
+  return out;
+}
+
+function failed(what: string, error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`Error ${what} Govt Prep:`, message);
+  return NextResponse.json({ error: message }, { status: 500 });
+}
 
 export async function GET() {
   try {
     await connectToDatabase();
-    const doc = await GovtPrep.findOne({ userId: USER_ID }).lean<{ payload?: string; updatedAt?: Date }>();
-    if (!doc) return NextResponse.json({ data: null });
-    return NextResponse.json({ data: parse(doc.payload || 'null'), updatedAt: doc.updatedAt ?? null });
+    const saved = await readSaved();
+    return NextResponse.json({ done: saved ? saved.done ?? {} : null });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error('Error fetching Govt Prep:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return failed('fetching', error);
   }
 }
 
+/** Takes changes, not the whole list, so a page that has not loaded everything cannot wipe ticks. */
 export async function POST(req: Request) {
   try {
+    const changes = readChanges((await req.json())?.changes);
+    if (!changes) return NextResponse.json({ error: 'Expected { changes }' }, { status: 400 });
     await connectToDatabase();
-    const body = await req.json();
-    const data = body?.data ?? {};
-    const payload = JSON.stringify(data);
-    if (payload.length > 12_000_000) {
-      return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
-    }
-    // Never blank real work: an empty payload can only be a bug or a half-loaded client.
-    if (isEmptyState(data)) {
-      const existing = await GovtPrep.findOne({ userId: USER_ID }).lean<{ payload?: string }>();
-      if (existing?.payload && !isEmptyState(parse(existing.payload))) {
-        return NextResponse.json({ success: true, skipped: 'refused to overwrite saved work with an empty payload' });
-      }
-    }
-    const doc = await GovtPrep.findOneAndUpdate(
+    const saved = await readSaved();
+    const done = applyChanges(saved?.done ?? {}, changes);
+    await GovtPrep.updateOne(
       { userId: USER_ID },
-      { userId: USER_ID, payload },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { $set: { payload: JSON.stringify({ ...saved, done }) } },
+      { upsert: true, setDefaultsOnInsert: true },
     );
-    return NextResponse.json({ success: true, updatedAt: doc.updatedAt });
+    return NextResponse.json({ done });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error('Error saving Govt Prep:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return failed('saving', error);
   }
 }

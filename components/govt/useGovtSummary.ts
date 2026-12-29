@@ -1,28 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { GovtState } from '@/lib/govt/types';
-import { loadCloud, loadLocal } from '@/lib/govt/storage';
-import { coreProgress } from '@/lib/govt/coverage';
+import { examProgress, type Done } from '@/lib/govt/topics';
+import { applyChanges, loadCloud, loadLocal } from '@/lib/govt/ticks';
 
-export interface GovtSummary { pct: number }
+export interface GovtSummary { done: number; total: number }
 
-function summarise(s: GovtState): GovtSummary | null {
-  const { done, total } = coreProgress(s.done);
-  return s.startDate || done > 0 ? { pct: done / total } : null;
-}
-
-/** Read-only snapshot for the home page (local mirror first, then cloud). Null until the plan is started. */
+/** How many topics are ticked, for the home page (this browser first, then the cloud). Null until the first tick. */
 export function useGovtSummary(): GovtSummary | null {
   const [sum, setSum] = useState<GovtSummary | null>(null);
   useEffect(() => {
-    let cancelled = false;
+    let gone = false;
+    const show = (done: Done) => { const p = examProgress(done); setSum(p.done > 0 ? p : null); };
     const local = loadLocal();
-    queueMicrotask(() => { if (!cancelled && local) setSum(summarise(local.state)); });
+    queueMicrotask(() => { if (!gone && local) show(local.done); });
     loadCloud().then(cloud => {
-      if (!cancelled && cloud && (!local || cloud.stamp >= local.stamp)) setSum(summarise(cloud.state));
-    }).catch(() => { /* no DB reachable — the local mirror (if any) stands */ });
-    return () => { cancelled = true; };
+      if (!gone && cloud) show(applyChanges(cloud, local?.changes ?? {}));
+    }).catch(() => { /* no database in reach: the browser's copy stands */ });
+    return () => { gone = true; };
   }, []);
   return sum;
 }

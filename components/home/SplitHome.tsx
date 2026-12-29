@@ -41,8 +41,8 @@ export default function SplitHome({ theme, onToggleTheme }: Props) {
         <Half
           href="/govt"
           title="Govt"
-          text="UPSC, BPSC, SSC, Railway and Banks: one common syllabus first, then mocks for the exam you sit."
-          stat={govt ? (govt.pct >= 1 ? 'Common syllabus finished' : `${Math.round(govt.pct * 100)}% of the common syllabus done`) : 'Study once, be ready for all five'}
+          text="UPSC, BPSC, SSC, Railway and Banks: tick each topic when you finish it and see how far you are."
+          stat={govt ? `${govt.done} of ${govt.total} topics done` : 'One checklist for all five'}
           tone="green"
           art={<DomeDrawing />}
         />

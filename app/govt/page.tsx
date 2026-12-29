@@ -1,3 +1,4 @@
-import TodayPage from '@/components/govt/today/TodayPage';
+import { Suspense } from 'react';
+import Tracker from '@/components/govt/Tracker';
 
-export default function Page() { return <TodayPage />; }
+export default function Page() { return <Suspense><Tracker /></Suspense>; }

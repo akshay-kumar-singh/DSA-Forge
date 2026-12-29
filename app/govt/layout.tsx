@@ -1,13 +1,10 @@
 import type { Metadata } from 'next';
 import '../prep/prep.css';
 import './govt.css';
-import GovtApp from '@/components/govt/GovtApp';
 
 export const metadata: Metadata = {
-  title: { template: '%s · Govt Prep', default: 'Govt Prep — one syllabus for UPSC, BPSC, SSC, Railway and Banks' },
-  description: 'Study the common syllabus once, then the extras and mocks of the exam you sit: UPSC, BPSC, SSC, Railway and Banks.',
+  title: 'Govt Prep: syllabus tracker for UPSC, BPSC, SSC, Railway and Banks',
+  description: 'Tick the topics you have finished and see how much of each exam is done.',
 };
 
-export default function GovtLayout({ children }: { children: React.ReactNode }) {
-  return <GovtApp>{children}</GovtApp>;
-}
+export default function GovtLayout({ children }: { children: React.ReactNode }) { return children; }
