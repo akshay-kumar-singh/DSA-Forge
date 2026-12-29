@@ -64,7 +64,12 @@ export function useTicks() {
     const waiting = () => Object.keys(changes.current).length > 0;
     const retry = setInterval(() => { if (waiting()) sync(); }, RETRY_MS);
     // Leaving sends what is waiting; coming back picks up ticks made on another device.
-    const flush = () => { if (waiting()) sync(); };
+    // While another request is still running, the waiting ticks go out on their own: the page may be gone before it ends.
+    const flush = () => {
+      if (!waiting()) return;
+      if (busy.current) sendChanges(changes.current).catch(() => { /* still in this browser, sent on the next visit */ });
+      else sync();
+    };
     const onVisibility = () => { if (document.visibilityState === 'visible') sync(); else flush(); };
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', flush);

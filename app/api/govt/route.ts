@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import connectToDatabase from '@/lib/mongoose';
 import GovtPrep from '@/lib/models/GovtPrep';
 import { TOPIC_IDS, type Done } from '@/lib/govt/topics';
+import { STEP_IDS } from '@/lib/govt/guides';
 import { applyChanges, type Changes } from '@/lib/govt/ticks';
 
 // Same static user as /api/google and /api/practice until auth exists.
@@ -19,7 +20,7 @@ function readChanges(raw: unknown): Changes | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const out: Changes = {};
   for (const [id, day] of Object.entries(raw)) {
-    if (!TOPIC_IDS.has(id)) continue;
+    if (!TOPIC_IDS.has(id) && !STEP_IDS.has(id)) continue;
     if (day === null || (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day))) out[id] = day;
   }
   return out;

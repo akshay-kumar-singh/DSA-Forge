@@ -41,10 +41,15 @@ The 26-week roadmap as a daily plan. **Today** shows the first plan day with wor
 Your own problems and your own system designs — paste any question, draw any system, keep it all for revision, with the same coach and editor.
 
 ### 🏛️ Govt Prep (`/govt`)
-A progress tracker, not a place to study. One page: pick an exam, open a subject, tick the topics you have finished.
+A progress tracker, not a place to study. One page: pick an exam, then one of three views.
+
+*   **Topics** — open a subject and tick the topics you have finished.
+*   **Syllabus** — the stages and papers of the exam, what each asks, and how much of it is ticked.
+*   **Roadmap** — the steps in order. A step finishes by itself when its topics are ticked; mock-test and document steps have their own tick.
 
 *   Every topic is written once (`lib/govt/topics.ts`) with the exams that ask it, so one tick counts in all of them. What only one exam asks sits in its own list at the end.
-*   Topic ids must never change: the saved ticks hang on them.
+*   Syllabus and roadmap live in `lib/govt/guides.ts`. Exam patterns were checked on 29 December 2026; update the date with them.
+*   Topic and step ids must never change: the saved ticks hang on them.
 *   Ticks are saved through `/api/govt` in their own collection, with a copy in the browser. The page sends only what changed (`lib/govt/ticks.ts`), so two devices do not overwrite each other.
 
 ### ⚙️ Shared by the interview tracks
