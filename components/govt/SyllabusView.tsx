@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { EXAMS, progress, type Done, type Exam } from '@/lib/govt/topics';
 import { GUIDES, topicsIn } from '@/lib/govt/guides';
 import { CountText } from './Progress';
+import PlaceLink from './PlaceLink';
 
 /** What the exam asks: its stages, the papers in each, and how much of every paper is ticked. */
 export default function SyllabusView({ done, exam }: { done: Done; exam?: Exam }) {
@@ -46,14 +46,14 @@ function AllExams() {
     <ul className="space-y-2.5">
       {EXAMS.map(e => (
         <li key={e.id}>
-          <Link href={`/govt?exam=${e.id}&view=syllabus`} replace scroll={false} className="gp-card gp-card-hover flex items-center gap-4 px-4 py-3.5 sm:px-5">
+          <PlaceLink exam={e.id} view="syllabus" className="gp-card gp-card-hover flex items-center gap-4 px-4 py-3.5 sm:px-5">
             <span className="min-w-0 flex-1">
               <span className="gp-h2 block">{e.title}</span>
               <span className="mt-1 block text-[13.5px] font-medium gp-t1">{GUIDES[e.id].stages.map(s => s.name).join(' → ')}</span>
               <span className="mt-0.5 block text-[13.5px] leading-relaxed gp-t2">{GUIDES[e.id].headline}</span>
             </span>
             <ArrowRight size={16} className="gp-t3 shrink-0" aria-hidden />
-          </Link>
+          </PlaceLink>
         </li>
       ))}
     </ul>

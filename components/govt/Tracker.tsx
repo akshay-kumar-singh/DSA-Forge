@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Cloud, CloudOff, Landmark, Loader2, Moon, Sun } from 'lucide-react';
@@ -7,31 +8,21 @@ import { useTheme } from '@/lib/use-theme';
 import { EXAMS, examProgress, type Done, type ExamId } from '@/lib/govt/topics';
 import { useTicks, type SaveStatus } from './useTicks';
 import { Bar, percent } from './Progress';
+import PlaceLink, { type ViewId } from './PlaceLink';
 import TopicsView from './TopicsView';
 import SyllabusView from './SyllabusView';
 import RoadmapView from './RoadmapView';
 
-const VIEWS = [
+const VIEWS: { id: ViewId; title: string }[] = [
   { id: 'topics', title: 'Topics' },
   { id: 'syllabus', title: 'Syllabus' },
   { id: 'roadmap', title: 'Roadmap' },
-] as const;
-type ViewId = (typeof VIEWS)[number]['id'];
-
-/** The address of an exam (none = all five) in one of the three views. */
-function govtUrl(exam?: ExamId, view: ViewId = 'topics'): string {
-  const query = [exam && `exam=${exam}`, view !== 'topics' && `view=${view}`].filter(Boolean).join('&');
-  return query ? `/govt?${query}` : '/govt';
-}
+];
 
 /** The whole Govt side: pick an exam, then tick its topics, read its syllabus or follow its roadmap. */
 export default function Tracker() {
   const { theme, toggleTheme } = useTheme();
   const { done, loaded, status, toggle } = useTicks();
-  const params = useSearchParams();
-  const exam = EXAMS.find(e => e.id === params.get('exam'));
-  const view: ViewId = VIEWS.find(v => v.id === params.get('view'))?.id ?? 'topics';
-  const key = exam?.id ?? 'all';
   const other = theme === 'dark' ? 'light' : 'dark';
   return (
     <div className="gp gv min-h-dvh">
@@ -52,19 +43,30 @@ export default function Tracker() {
       <main className="gv-page">
         <h1 className="gv-title">Govt exam tracker</h1>
         <p className="mt-1.5 mb-5 text-[14.5px] leading-relaxed gp-t2">Study from anywhere, then tick the topic here. One tick counts in every exam that asks it.</p>
-        {loaded ? (
-          <>
-            <ExamPicker done={done} chosen={exam?.id} view={view} />
-            <nav className="gv-seg mt-5 mb-3" aria-label={exam ? `${exam.title}: what to see` : 'What to see'}>
-              {VIEWS.map(v => <Link key={v.id} href={govtUrl(exam?.id, v.id)} replace scroll={false} aria-current={v.id === view ? 'page' : undefined}>{v.title}</Link>)}
-            </nav>
-            {view === 'topics' && <TopicsView key={key} done={done} exam={exam} onToggle={toggle} />}
-            {view === 'syllabus' && <SyllabusView done={done} exam={exam} />}
-            {view === 'roadmap' && <RoadmapView done={done} exam={exam} onToggle={toggle} />}
-          </>
-        ) : <div className="gp-card h-40 opacity-60" aria-busy="true" aria-label="Loading" />}
+        <Suspense fallback={<Loading />}>{loaded ? <Exams done={done} onToggle={toggle} /> : <Loading />}</Suspense>
       </main>
     </div>
+  );
+}
+
+const Loading = () => <div className="gp-card h-40 opacity-60" aria-busy="true" aria-label="Loading" />;
+
+/** The exam and the view in the address, and the pickers for both. */
+function Exams({ done, onToggle }: { done: Done; onToggle: (id: string) => void }) {
+  const params = useSearchParams();
+  const exam = EXAMS.find(e => e.id === params.get('exam'));
+  const view = VIEWS.find(v => v.id === params.get('view'))?.id ?? 'topics';
+  return (
+    <>
+      <ExamPicker done={done} chosen={exam?.id} view={view} />
+      <nav className="gv-seg mt-5 mb-3" aria-label={exam ? `${exam.title}: what to see` : 'What to see'}>
+        {VIEWS.map(v => <PlaceLink key={v.id} exam={exam?.id} view={v.id} aria-current={v.id === view ? 'page' : undefined}>{v.title}</PlaceLink>)}
+      </nav>
+      {/* Hidden, not removed: the subjects you opened are still open when you come back. */}
+      <div hidden={view !== 'topics'}><TopicsView key={exam?.id ?? 'all'} done={done} exam={exam} onToggle={onToggle} /></div>
+      {view === 'syllabus' && <SyllabusView done={done} exam={exam} />}
+      {view === 'roadmap' && <RoadmapView done={done} exam={exam} onToggle={onToggle} />}
+    </>
   );
 }
 
@@ -84,14 +86,14 @@ function ExamPicker({ done, chosen, view }: { done: Done; chosen?: ExamId; view:
       {[undefined, ...EXAMS].map(e => {
         const count = examProgress(done, e?.id);
         return (
-          <Link key={e?.id ?? 'all'} href={govtUrl(e?.id, view)} replace scroll={false} aria-current={e?.id === chosen ? 'true' : undefined} className="gv-exam">
+          <PlaceLink key={e?.id ?? 'all'} exam={e?.id} view={view} aria-current={e?.id === chosen ? 'true' : undefined} className="gv-exam">
             <span className="flex items-baseline justify-between gap-2">
               <span className="gp-display text-[16px] font-bold gp-t1">{e?.title ?? 'All'}</span>
               <span className="text-[13px] font-semibold gp-blue tabular-nums">{percent(count)}%</span>
             </span>
             <span className="block text-[12.5px] gp-t2 tabular-nums">{count.done} of {count.total} topics</span>
             <Bar count={count} className="mt-2" />
-          </Link>
+          </PlaceLink>
         );
       })}
     </nav>

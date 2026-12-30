@@ -36,9 +36,12 @@ export function saveLocal(done: Done, changes: Changes): void {
   try { localStorage.setItem(LS_KEY, JSON.stringify({ done, changes })); } catch { /* private mode: the cloud still has it */ }
 }
 
+/** A request that hangs is given up, so it cannot hold back the ones after it. Sending a change twice does no harm. */
+const giveUp = () => AbortSignal.timeout(15_000);
+
 /** The ticks in the cloud; null when nothing was ever saved there. */
 export async function loadCloud(): Promise<Done | null> {
-  const res = await fetch('/api/govt', { cache: 'no-store' });
+  const res = await fetch('/api/govt', { cache: 'no-store', signal: giveUp() });
   if (!res.ok) throw new Error(`GET /api/govt → ${res.status}`);
   return (await res.json()).done ?? null;
 }
@@ -50,6 +53,7 @@ export async function sendChanges(changes: Changes): Promise<Done> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ changes }),
     keepalive: true,
+    signal: giveUp(),
   });
   if (!res.ok) throw new Error(`POST /api/govt → ${res.status}`);
   return (await res.json()).done ?? {};
