@@ -13,11 +13,7 @@ interface ListProps { done: Done; onToggle: (id: string) => void }
 /** The tick list: subjects that open, with their topics. */
 export default function TopicsView({ done, exam, onToggle }: ListProps & { exam?: Exam }) {
   const rows = SUBJECTS.map(subject => ({ subject, topics: askedBy(subject.topics, exam?.id) })).filter(r => r.topics.length > 0);
-  // Opens at the first subject with something left; after that only a press opens or closes one.
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => {
-    const next = rows.find(r => r.topics.some(t => !done[t.id]));
-    return new Set(next ? [next.subject.id] : []);
-  });
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set()); // all closed until you press one
   const flip = (id: string) => setOpen(was => { const now = new Set(was); if (!now.delete(id)) now.add(id); return now; });
   return (
     <div className="space-y-2.5">
